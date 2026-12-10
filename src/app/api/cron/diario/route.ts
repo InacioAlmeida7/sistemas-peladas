@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/errors";
+import { NotificacaoService } from "@/server/cgt/NotificacaoService";
 import { PeladaService } from "@/server/cgt/PeladaService";
 
 export const dynamic = "force-dynamic";
@@ -14,13 +15,19 @@ export async function GET(request: Request) {
     }
 
     const peladaService = new PeladaService();
-    const recorrencias = await peladaService.gerarRecorrencias14d();
+    const notificacaoService = new NotificacaoService();
+
+    const [recorrencias, lembretes] = await Promise.all([
+      peladaService.gerarRecorrencias14d(),
+      notificacaoService.enviarLembretes24h(),
+    ]);
 
     return NextResponse.json(
       {
         status: "ok",
         executadoEm: new Date().toISOString(),
         peladasRecorrentesGeradas: recorrencias.geradas,
+        lembretes24h: lembretes,
       },
       { status: 200 },
     );
