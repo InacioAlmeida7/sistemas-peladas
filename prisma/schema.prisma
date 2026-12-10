@@ -1,0 +1,337 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PapelUsuario {
+  USUARIO
+  ADMIN
+}
+
+enum StatusPelada {
+  ABERTA
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+enum StatusPagamento {
+  PENDENTE
+  PAGO
+  ISENTO
+}
+
+enum TipoNotificacao {
+  LEMBRETE_PARTIDA
+  PROMOCAO_FILA
+  RATEIO_PIX
+  PENALIDADE
+}
+
+enum DiaSemana {
+  SEGUNDA
+  TERCA
+  QUARTA
+  QUINTA
+  SEXTA
+  SABADO
+  DOMINGO
+}
+
+model Usuario {
+  id             String       @id @default(uuid()) @db.Uuid
+  email          String       @unique @db.VarChar(150)
+  nome           String       @db.VarChar(120)
+  senhaHash      String       @map("senha_hash") @db.VarChar(255)
+  idade          Int          @db.SmallInt
+  endereco       String       @db.VarChar(200)
+  cidade         String       @db.VarChar(80)
+  papel          PapelUsuario @default(USUARIO)
+  chavePixPadrao String?      @map("chave_pix_padrao") @db.VarChar(100)
+  faltasSemestre Int          @default(0) @map("faltas_semestre") @db.SmallInt
+  penalizado     Boolean      @default(false)
+  ativoLgpd      Boolean      @default(true) @map("ativo_lgpd")
+  criadoEm       DateTime     @default(now()) @map("criado_em")
+
+  gruposAdministrados GrupoPelada[]     @relation("GrupoAdmin")
+  peladasOrganizadas  Pelada[]          @relation("PeladaAdmin")
+  inscricoes          Inscricao[]
+  listaEspera         ListaEspera[]
+  equipeJogadores     EquipeJogador[]
+  avaliacoesRecebidas Avaliacao[]       @relation("AvaliacaoRecebida")
+  avaliacoesEnviadas  Avaliacao[]       @relation("AvaliacaoEnviada")
+  votosMVPEnviados    VotoMVP[]         @relation("VotoMVPVotante")
+  votosMVPRecebidos   VotoMVP[]         @relation("VotoMVPVotado")
+  pagamentos          PagamentoPelada[]
+  notificacoes        Notificacao[]
+
+  @@map("usuarios")
+}
+
+model Esporte {
+  id           String  @id @default(uuid()) @db.Uuid
+  nome         String  @unique @db.VarChar(60)
+  qtdPorEquipe Int     @map("qtd_por_equipe") @db.SmallInt
+  usaPosicoes  Boolean @default(true) @map("usa_posicoes")
+
+  posicoes      Posicao[]
+  quadraEsporte QuadraEsporte[]
+  grupos        GrupoPelada[]
+
+  @@map("esportes")
+}
+
+model Posicao {
+  id        String  @id @default(uuid()) @db.Uuid
+  esporteId String  @map("esporte_id") @db.Uuid
+  nome      String  @db.VarChar(60)
+  sigla     String  @db.VarChar(10)
+  descricao String? @db.VarChar(200)
+
+  esporte     Esporte       @relation(fields: [esporteId], references: [id], onDelete: Cascade)
+  inscricoes  Inscricao[]
+  listaEspera ListaEspera[]
+
+  @@unique([esporteId, sigla])
+  @@map("posicoes")
+}
+
+model Quadra {
+  id        String  @id @default(uuid()) @db.Uuid
+  nome      String  @db.VarChar(120)
+  endereco  String  @db.VarChar(200)
+  cidade    String  @db.VarChar(80)
+  valorHora Decimal @map("valor_hora") @db.Decimal(10, 2)
+  coberta   Boolean @default(true)
+
+  esportes QuadraEsporte[]
+  peladas  Pelada[]
+
+  @@map("quadras")
+}
+
+model QuadraEsporte {
+  quadraId  String @map("quadra_id") @db.Uuid
+  esporteId String @map("esporte_id") @db.Uuid
+
+  quadra  Quadra  @relation(fields: [quadraId], references: [id], onDelete: Cascade)
+  esporte Esporte @relation(fields: [esporteId], references: [id], onDelete: Cascade)
+
+  @@id([quadraId, esporteId])
+  @@map("quadra_esportes")
+}
+
+model GrupoPelada {
+  id        String @id @default(uuid()) @db.Uuid
+  adminId   String @map("admin_id") @db.Uuid
+  esporteId String @map("esporte_id") @db.Uuid
+  nome      String @db.VarChar(120)
+  descricao String @db.Text
+  cidade    String @db.VarChar(80)
+
+  admin       Usuario                  @relation("GrupoAdmin", fields: [adminId], references: [id])
+  esporte     Esporte                  @relation(fields: [esporteId], references: [id])
+  recorrencia ConfiguracaoRecorrencia?
+  peladas     Pelada[]
+
+  @@map("grupos_pelada")
+}
+
+model ConfiguracaoRecorrencia {
+  id            String      @id @default(uuid()) @db.Uuid
+  grupoId       String      @unique @map("grupo_id") @db.Uuid
+  diasSemana    DiaSemana[] @map("dias_semana")
+  horarioPadrao String      @map("horario_padrao") @db.VarChar(5)
+  horizonteDias Int         @default(14) @map("horizonte_dias") @db.SmallInt
+  ativa         Boolean     @default(true)
+  quadraId      String?     @map("quadra_id") @db.Uuid
+  limiteMaximo  Int         @default(12) @map("limite_maximo") @db.SmallInt
+  valorQuadra   Decimal     @default(0) @map("valor_quadra") @db.Decimal(10, 2)
+
+  grupo GrupoPelada @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@map("configuracoes_recorrencia")
+}
+
+model Pelada {
+  id                  String       @id @default(uuid()) @db.Uuid
+  grupoId             String       @map("grupo_id") @db.Uuid
+  adminId             String       @map("admin_id") @db.Uuid
+  quadraId            String       @map("quadra_id") @db.Uuid
+  dataHora            DateTime     @map("data_hora")
+  limiteMaximo        Int          @map("limite_maximo") @db.SmallInt
+  status              StatusPelada @default(ABERTA)
+  presencasConfirmadas Boolean     @default(false) @map("presencas_confirmadas")
+  valorQuadra         Decimal      @map("valor_quadra") @db.Decimal(10, 2)
+  lembrete24hEnviado  Boolean      @default(false) @map("lembrete_24h_enviado")
+
+  grupo       GrupoPelada       @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  admin       Usuario           @relation("PeladaAdmin", fields: [adminId], references: [id])
+  quadra      Quadra            @relation(fields: [quadraId], references: [id])
+  links       LinkConvite[]
+  inscricoes  Inscricao[]
+  listaEspera ListaEspera[]
+  equipes     Equipe[]
+  avaliacoes  Avaliacao[]
+  votosMvp    VotoMVP[]
+  rateio      RateioFinanceiro?
+
+  @@index([grupoId, dataHora, status])
+  @@map("peladas")
+}
+
+model LinkConvite {
+  id            String   @id @default(uuid()) @db.Uuid
+  peladaId      String   @map("pelada_id") @db.Uuid
+  codigoHash    String   @unique @map("codigo_hash") @db.VarChar(64)
+  dataExpiracao DateTime @map("data_expiracao")
+  usoUnico      Boolean  @default(false) @map("uso_unico")
+  limiteUsos    Int      @default(10) @map("limite_usos")
+  totalUsado    Int      @default(0) @map("total_usado")
+  ativo         Boolean  @default(true)
+
+  pelada Pelada @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+
+  @@map("links_convite")
+}
+
+model Inscricao {
+  id            String   @id @default(uuid()) @db.Uuid
+  peladaId      String   @map("pelada_id") @db.Uuid
+  usuarioId     String   @map("usuario_id") @db.Uuid
+  posicaoId     String?  @map("posicao_id") @db.Uuid
+  dataInscricao DateTime @default(now()) @map("data_inscricao")
+  presente      Boolean  @default(false)
+  statusAtivo   Boolean  @default(true) @map("status_ativo")
+
+  pelada  Pelada   @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  usuario Usuario  @relation(fields: [usuarioId], references: [id])
+  posicao Posicao? @relation(fields: [posicaoId], references: [id])
+
+  @@unique([peladaId, usuarioId])
+  @@map("inscricoes")
+}
+
+model ListaEspera {
+  id          String   @id @default(uuid()) @db.Uuid
+  peladaId    String   @map("pelada_id") @db.Uuid
+  usuarioId   String   @map("usuario_id") @db.Uuid
+  posicaoId   String?  @map("posicao_id") @db.Uuid
+  ordemFifo   Int      @map("ordem_fifo")
+  dataEntrada DateTime @default(now()) @map("data_entrada")
+  promovida   Boolean  @default(false)
+
+  pelada  Pelada   @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  usuario Usuario  @relation(fields: [usuarioId], references: [id])
+  posicao Posicao? @relation(fields: [posicaoId], references: [id])
+
+  @@unique([peladaId, usuarioId])
+  @@index([peladaId, promovida, ordemFifo])
+  @@map("lista_espera")
+}
+
+model Equipe {
+  id         String  @id @default(uuid()) @db.Uuid
+  peladaId   String  @map("pelada_id") @db.Uuid
+  nome       String  @db.VarChar(50)
+  nivelMedio Decimal @map("nivel_medio") @db.Decimal(4, 2)
+
+  pelada    Pelada          @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  jogadores EquipeJogador[]
+
+  @@map("equipes")
+}
+
+model EquipeJogador {
+  equipeId  String @map("equipe_id") @db.Uuid
+  usuarioId String @map("usuario_id") @db.Uuid
+
+  equipe  Equipe  @relation(fields: [equipeId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@id([equipeId, usuarioId])
+  @@map("equipe_jogadores")
+}
+
+model Avaliacao {
+  id             String   @id @default(uuid()) @db.Uuid
+  peladaId       String   @map("pelada_id") @db.Uuid
+  avaliadoId     String   @map("avaliado_id") @db.Uuid
+  avaliadorId    String   @map("avaliador_id") @db.Uuid
+  ataque         Int      @db.SmallInt
+  defesa         Int      @db.SmallInt
+  criacao        Int      @db.SmallInt
+  pontualidade   Int      @db.SmallInt
+  mediaPonderada Decimal  @map("media_ponderada") @db.Decimal(4, 2)
+  dataAvaliacao  DateTime @default(now()) @map("data_avaliacao")
+
+  pelada    Pelada  @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  avaliado  Usuario @relation("AvaliacaoRecebida", fields: [avaliadoId], references: [id])
+  avaliador Usuario @relation("AvaliacaoEnviada", fields: [avaliadorId], references: [id])
+
+  @@unique([peladaId, avaliadoId, avaliadorId])
+  @@map("avaliacoes")
+}
+
+model VotoMVP {
+  id        String   @id @default(uuid()) @db.Uuid
+  peladaId  String   @map("pelada_id") @db.Uuid
+  votanteId String   @map("votante_id") @db.Uuid
+  votadoId  String   @map("votado_id") @db.Uuid
+  dataVoto  DateTime @default(now()) @map("data_voto")
+
+  pelada  Pelada  @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  votante Usuario @relation("VotoMVPVotante", fields: [votanteId], references: [id])
+  votado  Usuario @relation("VotoMVPVotado", fields: [votadoId], references: [id])
+
+  @@unique([peladaId, votanteId])
+  @@map("votos_mvp")
+}
+
+model RateioFinanceiro {
+  id             String  @id @default(uuid()) @db.Uuid
+  peladaId       String  @unique @map("pelada_id") @db.Uuid
+  valorTotal     Decimal @map("valor_total") @db.Decimal(10, 2)
+  valorPorAtleta Decimal @map("valor_por_atleta") @db.Decimal(10, 2)
+  chavePix       String  @map("chave_pix") @db.VarChar(100)
+  payloadPix     String  @map("payload_pix") @db.Text
+
+  pelada     Pelada            @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  pagamentos PagamentoPelada[]
+
+  @@map("rateios_financeiros")
+}
+
+model PagamentoPelada {
+  id              String          @id @default(uuid()) @db.Uuid
+  rateioId        String          @map("rateio_id") @db.Uuid
+  usuarioId       String          @map("usuario_id") @db.Uuid
+  valorDevido     Decimal         @map("valor_devido") @db.Decimal(10, 2)
+  status          StatusPagamento @default(PENDENTE)
+  dataConfirmacao DateTime?       @map("data_confirmacao")
+
+  rateio  RateioFinanceiro @relation(fields: [rateioId], references: [id], onDelete: Cascade)
+  usuario Usuario          @relation(fields: [usuarioId], references: [id])
+
+  @@unique([rateioId, usuarioId])
+  @@map("pagamentos_pelada")
+}
+
+model Notificacao {
+  id        String          @id @default(uuid()) @db.Uuid
+  usuarioId String          @map("usuario_id") @db.Uuid
+  tipo      TipoNotificacao
+  titulo    String          @db.VarChar(120)
+  mensagem  String          @db.Text
+  lida      Boolean         @default(false)
+  dataEnvio DateTime        @default(now()) @map("data_envio")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, lida])
+  @@map("notificacoes")
+}
