@@ -53,7 +53,6 @@ export default function RateioPixPage({
   const [carregando, setCarregando] = useState(true);
   const [copiado, setCopiado] = useState(false);
 
-  // Config Admin
   const [valorTotal, setValorTotal] = useState("180");
   const [chavePix, setChavePix] = useState("");
   const [isentosIds, setIsentosIds] = useState<string[]>([]);
@@ -190,12 +189,12 @@ export default function RateioPixPage({
   return (
     <AppShell
       title="Rateio Financeiro (Pix)"
-      subtitle={rateio ? rateio.pelada.grupo.nome : "Cobrança transparente EMV BR Code"}
+      subtitle={rateio ? rateio.pelada.grupo.nome : "Cobrança EMV BR Code"}
     >
-      <div className="mb-4">
+      <div className="mb-3">
         <Link
           href={`/peladas/${id}`}
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-[var(--color-accent-blue)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Voltar para a Pelada</span>
@@ -203,49 +202,55 @@ export default function RateioPixPage({
       </div>
 
       {erro ? (
-        <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-900">
+        <div role="alert" className="mb-4 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm font-medium text-[var(--color-danger)]">
           {erro}
         </div>
       ) : null}
 
       {sucesso ? (
-        <div role="status" aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">
+        <div role="status" aria-live="polite" className="mb-4 rounded-[6px] border border-[var(--color-ok)] bg-white p-3.5 text-sm font-semibold text-[var(--color-ok)]">
           {sucesso}
         </div>
       ) : null}
 
       {carregando ? (
-        <div className="space-y-4">
-          <div className="h-32 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-56 animate-pulse rounded-2xl bg-slate-200" />
-        </div>
+        <div className="h-64 animate-pulse rounded-[6px] bg-[var(--color-paper-2)]" />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {rateio ? (
-            <>
-              {/* Card Escuro Financeiro (Tela 4) */}
-              <section className="rounded-2xl bg-[#0F172A] p-5 text-white shadow-md">
-                <p className="text-xs font-medium text-slate-300">
-                  Valor Total da Quadra: R$ {rateio.valorTotal.toFixed(2).replace(".", ",")}
-                </p>
-                <p className="font-mono-num mt-1 text-3xl font-extrabold text-emerald-400">
-                  R$ {rateio.valorPorAtleta.toFixed(2).replace(".", ",")} / atleta
-                </p>
-                <p className="font-mono-num mt-2 text-xs text-slate-300">
-                  {totalPagantes} pagantes • {totalPagos} pagos • {totalPendentes} pendentes
-                </p>
-              </section>
+            <section className="sheet overflow-hidden">
+              {/* Placar Financeiro Mikasa Ink */}
+              <div className="grid divide-y divide-white/15 bg-[var(--color-ink)] text-white sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="p-4 sm:col-span-2">
+                  <p className="text-xs text-slate-300">Valor por atleta pagante</p>
+                  <p className="font-figure mt-1 text-4xl font-extrabold text-[var(--color-accent-yellow)]">
+                    R$ {rateio.valorPorAtleta.toFixed(2).replace(".", ",")}
+                  </p>
+                </div>
+                <div className="p-4">
+                  <p className="text-xs text-slate-300">Total da quadra</p>
+                  <p className="font-figure mt-1 text-2xl font-bold text-white">
+                    R$ {rateio.valorTotal.toFixed(2).replace(".", ",")}
+                  </p>
+                </div>
+                <div className="p-4">
+                  <p className="text-xs text-slate-300">Situação dos atletas</p>
+                  <p className="font-mono-num mt-1 text-sm font-bold text-white">
+                    {totalPagos}/{totalPagantes} pagos ({totalPendentes} pendentes)
+                  </p>
+                </div>
+              </div>
 
-              {/* QR Code e Copia-e-Cola EMV */}
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                  <QrCode className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              {/* QR Code e Payload */}
+              <div className="border-b border-[var(--color-rule)] p-5">
+                <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+                  <QrCode className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
                   <span>Pagamento via Pix (BR Code EMV)</span>
                 </h2>
 
                 <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
                   {qrCodeSvg ? (
-                    <div className="shrink-0 rounded-2xl border border-slate-200 bg-white p-2">
+                    <div className="shrink-0 rounded-[6px] border border-[var(--color-rule)] bg-white p-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`data:image/svg+xml;utf8,${encodeURIComponent(qrCodeSvg)}`}
@@ -258,119 +263,105 @@ export default function RateioPixPage({
 
                   <div className="w-full min-w-0 flex-1 space-y-3">
                     <div>
-                      <p className="text-xs font-semibold text-slate-500">Chave Pix</p>
-                      <p className="font-mono-num break-all text-sm font-bold text-slate-900">
+                      <p className="text-xs font-semibold text-[var(--color-muted)]">Chave Pix</p>
+                      <p className="font-mono-num break-all text-sm font-bold text-[var(--color-ink)]">
                         {rateio.chavePix}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-slate-500">Payload EMV (Copia e Cola)</p>
-                      <p className="font-mono-num break-all rounded-xl bg-slate-50 p-2.5 text-[11px] text-slate-700 ring-1 ring-slate-200">
+                      <p className="text-xs font-semibold text-[var(--color-muted)]">
+                        Payload EMV (Copia e Cola)
+                      </p>
+                      <p className="font-mono-num break-all rounded-[4px] border border-[var(--color-rule)] bg-[var(--color-paper)] p-2.5 text-[11px] text-[var(--color-ink-2)]">
                         {rateio.payloadPix}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void handleCopiarPix()}
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+                      className="btn-sport btn-mikasa-blue w-full px-4 text-sm"
                     >
                       {copiado ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       <span>{copiado ? "Código Pix Copiado!" : "Copiar Código Pix"}</span>
                     </button>
                     {copiado ? (
-                      <p role="status" aria-live="polite" className="text-center text-xs font-semibold text-emerald-700">
+                      <p role="status" aria-live="polite" className="text-center text-xs font-bold text-[var(--color-ok)]">
                         BR Code copiado para a área de transferência.
+                      </p>
+                    ) : null}
+                    {meuPagamento ? (
+                      <p className="text-xs font-semibold text-[var(--color-ink)]">
+                        Seu status atual: <StatusBadge tone={meuPagamento.status === "PAGO" ? "ok" : meuPagamento.status === "ISENTO" ? "blue" : "yellow"}>{meuPagamento.status}</StatusBadge>
                       </p>
                     ) : null}
                   </div>
                 </div>
+              </div>
 
-                {meuPagamento ? (
-                  <p className="mt-4 text-xs font-semibold text-slate-700">
-                    Seu status atual:{" "}
-                    <span
-                      className={
-                        meuPagamento.status === "PAGO"
-                          ? "text-emerald-700"
-                          : meuPagamento.status === "ISENTO"
-                            ? "text-blue-700"
-                            : "text-amber-700"
-                      }
-                    >
-                      {meuPagamento.status}
-                    </span>
-                  </p>
-                ) : null}
-              </section>
-
-              {/* Lista de Pagamentos */}
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h2 className="font-display text-base font-bold text-slate-900">
+              {/* Lista Conectada de Pagamentos */}
+              <div className="border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-2.5">
+                <h2 className="font-display text-base font-bold uppercase text-[var(--color-ink)]">
                   Controle de Pagamentos ({rateio.pagamentos.length})
                 </h2>
+              </div>
 
-                <ul className="mt-3 divide-y divide-slate-100">
-                  {rateio.pagamentos.map((pg) => (
-                    <li
-                      key={pg.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-2.5"
-                    >
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">{pg.nome}</p>
-                        <p className="font-mono-num text-xs text-slate-500">
-                          R$ {pg.valorDevido.toFixed(2).replace(".", ",")}
-                        </p>
-                      </div>
+              <ul className="divide-y divide-[var(--color-rule)]">
+                {rateio.pagamentos.map((pg) => (
+                  <li
+                    key={pg.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 hover:bg-[var(--color-paper)]"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-[var(--color-ink)]">{pg.nome}</p>
+                      <p className="font-mono-num text-xs text-[var(--color-muted)]">
+                        R$ {pg.valorDevido.toFixed(2).replace(".", ",")}
+                      </p>
+                    </div>
 
-                      <div className="flex items-center gap-2">
-                        <StatusBadge
-                          tone={
-                            pg.status === "PAGO"
-                              ? "emerald"
-                              : pg.status === "ISENTO"
-                                ? "blue"
-                                : "amber"
-                          }
-                        >
-                          {pg.status}
-                        </StatusBadge>
+                    <div className="flex items-center gap-2">
+                      <StatusBadge
+                        tone={
+                          pg.status === "PAGO"
+                            ? "ok"
+                            : pg.status === "ISENTO"
+                              ? "blue"
+                              : "yellow"
+                        }
+                      >
+                        {pg.status}
+                      </StatusBadge>
 
-                        {isOrganizador ? (
-                          <div className="flex gap-1">
-                            {pg.status !== "PAGO" ? (
-                              <button
-                                type="button"
-                                onClick={() => void handleAlterarStatusPagamento(pg.id, "PAGO")}
-                                className="min-h-9 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                              >
-                                Confirmar
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleAlterarStatusPagamento(pg.id, "PENDENTE")
-                                }
-                                className="min-h-9 rounded-lg border border-slate-300 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                              >
-                                Reabrir
-                              </button>
-                            )}
-                          </div>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </>
+                      {isOrganizador ? (
+                        pg.status !== "PAGO" ? (
+                          <button
+                            type="button"
+                            onClick={() => void handleAlterarStatusPagamento(pg.id, "PAGO")}
+                            className="btn-sport btn-mikasa-blue min-h-9 px-3 text-xs"
+                          >
+                            Confirmar
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void handleAlterarStatusPagamento(pg.id, "PENDENTE")}
+                            className="btn-sport btn-mikasa-outline min-h-9 px-3 text-xs"
+                          >
+                            Reabrir
+                          </button>
+                        )
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
-              <Wallet className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-              <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+            <section className="sheet p-6 text-center">
+              <Wallet className="mx-auto h-10 w-10 text-[var(--color-muted)]" aria-hidden="true" />
+              <h2 className="mt-2 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
                 Rateio ainda não configurado
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-[var(--color-muted)]">
                 {isOrganizador
                   ? "Configure o valor total da quadra e sua chave Pix abaixo para gerar a cobrança automaticamente."
                   : "Aguarde o organizador liberar o rateio e o QR Code Pix desta pelada."}
@@ -378,19 +369,15 @@ export default function RateioPixPage({
             </section>
           )}
 
-          {/* Painel Admin para Configurar / Recalcular Rateio */}
           {isOrganizador ? (
-            <form
-              onSubmit={handleSalvarRateio}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-            >
-              <h2 className="font-display text-base font-bold text-slate-900">
+            <form onSubmit={handleSalvarRateio} className="sheet space-y-4 p-5">
+              <h2 className="font-display text-lg font-bold uppercase text-[var(--color-ink)]">
                 Configurar / Atualizar Rateio (Admin)
               </h2>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="rat-valor" className="block text-sm font-semibold text-slate-800">
+                  <label htmlFor="rat-valor" className="block text-sm font-semibold text-[var(--color-ink)]">
                     Valor total da quadra (R$)
                   </label>
                   <input
@@ -401,11 +388,11 @@ export default function RateioPixPage({
                     required
                     value={valorTotal}
                     onChange={(e) => setValorTotal(e.target.value)}
-                    className="font-mono-num mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base"
+                    className="input-sport font-mono-num mt-1 w-full px-3"
                   />
                 </div>
                 <div>
-                  <label htmlFor="rat-chave" className="block text-sm font-semibold text-slate-800">
+                  <label htmlFor="rat-chave" className="block text-sm font-semibold text-[var(--color-ink)]">
                     Chave Pix recebedora
                   </label>
                   <input
@@ -415,14 +402,14 @@ export default function RateioPixPage({
                     value={chavePix}
                     onChange={(e) => setChavePix(e.target.value)}
                     placeholder="E-mail, CPF, telefone ou aleatória"
-                    className="mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base"
+                    className="input-sport mt-1 w-full px-3"
                   />
                 </div>
               </div>
 
               {inscritos.length > 0 ? (
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-semibold text-slate-800">
+                  <legend className="text-sm font-semibold text-[var(--color-ink)]">
                     Atletas isentos do rateio (opcional)
                   </legend>
                   <div className="flex flex-wrap gap-2">
@@ -431,7 +418,7 @@ export default function RateioPixPage({
                       return (
                         <label
                           key={ins.usuarioId}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--color-rule)] px-3 py-1.5 text-xs font-semibold has-[:checked]:border-[var(--color-accent-blue)] has-[:checked]:bg-[var(--color-accent-blue-tint)]"
                         >
                           <input
                             type="checkbox"
@@ -443,7 +430,7 @@ export default function RateioPixPage({
                                   : [...prev, ins.usuarioId],
                               )
                             }
-                            className="accent-blue-600"
+                            className="accent-[var(--color-accent-blue)]"
                           />
                           <span>{ins.nome}</span>
                         </label>
@@ -453,11 +440,7 @@ export default function RateioPixPage({
                 </fieldset>
               ) : null}
 
-              <button
-                type="submit"
-                disabled={salvando}
-                className="min-h-12 w-full rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-              >
+              <button type="submit" disabled={salvando} className="btn-sport btn-mikasa-ink w-full text-sm">
                 {salvando ? "Gerando BR Code..." : "Gerar Rateio & QR Code Pix"}
               </button>
             </form>

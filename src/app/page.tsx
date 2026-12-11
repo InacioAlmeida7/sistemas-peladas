@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
+  ArrowRight,
   CalendarDays,
-  Clock,
   MapPin,
   Plus,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Trophy,
   Users,
   Wallet,
 } from "lucide-react";
@@ -30,6 +31,7 @@ interface Quadra {
   nome: string;
   cidade: string;
   valorHora: number;
+  coberta: boolean;
   esportes: Array<{ esporteId: string; nome: string }>;
 }
 
@@ -56,6 +58,7 @@ interface PeladaItem {
     esporte: { id: string; nome: string; qtdPorEquipe: number };
   };
   quadra: { id: string; nome: string; endereco: string; cidade: string; coberta: boolean };
+  admin: { id: string; nome: string };
   totalInscritos: number;
   totalFilaEspera: number;
   inscritosUsuarioIds: string[];
@@ -86,14 +89,25 @@ export default function PeladasHomePage() {
     setCarregando(true);
     setErro(null);
     try {
-      const [resEsp, resPel] = await Promise.all([
+      const [resEsp, resPel, resQdr] = await Promise.all([
         fetch("/api/esportes", { cache: "no-store" }),
         fetch("/api/peladas", { cache: "no-store" }),
+        fetch("/api/quadras", { cache: "no-store" }),
       ]);
 
       if (resEsp.ok) {
         const dEsp = await resEsp.json();
         setEsportes(dEsp.esportes ?? []);
+      }
+
+      if (resQdr.ok) {
+        const dQdr = await resQdr.json();
+        const qList = dQdr.quadras ?? [];
+        setQuadras(qList);
+        if (qList[0] && !quadraId) {
+          setQuadraId(qList[0].id);
+          setValorQuadra(String(qList[0].valorHora));
+        }
       }
 
       if (resPel.ok) {
@@ -105,24 +119,12 @@ export default function PeladasHomePage() {
       }
 
       if (user?.papel === "ADMIN") {
-        const [resGrp, resQdr] = await Promise.all([
-          fetch("/api/grupos", { cache: "no-store" }),
-          fetch("/api/quadras", { cache: "no-store" }),
-        ]);
+        const resGrp = await fetch("/api/grupos", { cache: "no-store" });
         if (resGrp.ok) {
           const dGrp = await resGrp.json();
           const list = dGrp.grupos ?? [];
           setGrupos(list);
           if (list[0] && !grupoId) setGrupoId(list[0].id);
-        }
-        if (resQdr.ok) {
-          const dQdr = await resQdr.json();
-          const qList = dQdr.quadras ?? [];
-          setQuadras(qList);
-          if (qList[0] && !quadraId) {
-            setQuadraId(qList[0].id);
-            setValorQuadra(String(qList[0].valorHora));
-          }
         }
       }
     } catch {
@@ -140,6 +142,16 @@ export default function PeladasHomePage() {
     if (filtroEsporte === "TODOS") return peladas;
     return peladas.filter((p) => p.grupo.esporte.id === filtroEsporte);
   }, [filtroEsporte, peladas]);
+
+  const placarGeral = useMemo(() => {
+    const abertas = peladas.filter((p) => p.status === "ABERTA");
+    const vagasLivres = abertas.reduce(
+      (acc, p) => acc + Math.max(0, p.limiteMaximo - p.totalInscritos),
+      0,
+    );
+    const totalFila = abertas.reduce((acc, p) => acc + p.totalFilaEspera, 0);
+    return { abertasCount: abertas.length, vagasLivres, totalFila };
+  }, [peladas]);
 
   const grupoSelecionado = grupos.find((g) => g.id === grupoId);
   const quadrasCompativeis = useMemo(() => {
@@ -181,153 +193,186 @@ export default function PeladasHomePage() {
 
   return (
     <AppShell
-      title="Minhas Peladas"
-      subtitle="Vagas em tempo real, lista de espera FIFO e rateio Pix"
+      title="Agenda de Peladas"
+      subtitle="Temporada 2026: Inscrições, fila FIFO e rateio Pix em tempo real"
     >
-      {/* Status no Semestre */}
-      <section
-        className={`rounded-2xl border p-4 shadow-xs ${
-          user?.penalizado
-            ? "border-rose-200 bg-rose-50"
-            : "border-emerald-200 bg-emerald-50/90"
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              {user?.penalizado ? (
-                <ShieldAlert className="h-4 w-4 text-rose-600" aria-hidden="true" />
-              ) : (
-                <ShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-              )}
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                {user
-                  ? user.penalizado
-                    ? "Status no Semestre: PENALIZADO"
-                    : "Status no Semestre: APTO A JOGAR"
-                  : "Acesse sua conta para se inscrever nas partidas"}
-              </p>
+      {/* Faixa Promocional / Boletim da Liga Mikasa */}
+      <section className="overflow-hidden rounded-[6px] border-2 border-[var(--color-ink)] bg-[var(--color-accent-blue)] text-white">
+        <div className="grid items-center md:grid-cols-12">
+          <div className="p-4 sm:p-5 md:col-span-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge tone="yellow">Edição Mikasa V200W</StatusBadge>
+              <span className="text-xs font-semibold text-blue-100">
+                Torneio Relâmpago de Sábado às 15h00
+              </span>
             </div>
-            <p className="font-mono-num text-xs text-slate-700">
-              {user
-                ? `Faltas acumuladas: ${user.faltasSemestre} / 2 • Média geral: ${
-                    user.mediaGeral ? user.mediaGeral.toFixed(1) : "—"
-                  } / 5,0`
-                : "Cadastro rápido com LGPD • Vôlei, Futebol Society e Basquete"}
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase leading-none text-white sm:text-3xl">
+              Copa IFES Serra 2026: Vagas abertas com bola oficial e rateio Pix taxa zero
+            </h2>
+            <p className="mt-1.5 text-sm text-blue-100">
+              Partidas com súmula digital, sorteio equilibrado por posição e prêmio MVP da rodada. Confirme sua presença até 48h antes.
             </p>
           </div>
-
-          {!user ? (
+          <div className="flex flex-wrap items-center gap-2 border-t border-white/15 bg-[var(--color-ink)] p-4 md:col-span-4 md:flex-col md:items-stretch md:border-l md:border-t-0">
             <Link
-              href="/login"
-              className="inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+              href="/ranking"
+              className="btn-sport btn-mikasa-yellow px-4 text-sm font-bold"
             >
-              Entrar / Criar Conta
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+              <span>Ver Ranking da Liga</span>
             </Link>
-          ) : user.papel === "ADMIN" ? (
-            <button
-              type="button"
-              onClick={() => setModalAgendar(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
+            <Link
+              href="/grupos"
+              className="btn-sport border border-white/25 bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Agendar Pelada</span>
-            </button>
-          ) : null}
+              <span>Grupos e Quadras</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Filtros por Esporte */}
-      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por esporte">
-        <button
-          type="button"
-          onClick={() => setFiltroEsporte("TODOS")}
-          className={`min-h-10 rounded-full px-4 text-xs font-semibold transition ${
-            filtroEsporte === "TODOS"
-              ? "bg-slate-900 text-white"
-              : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-          }`}
-        >
-          Todos
-        </button>
-        {esportes.map((esp) => (
-          <button
-            key={esp.id}
-            type="button"
-            onClick={() => setFiltroEsporte(esp.id)}
-            className={`min-h-10 rounded-full px-4 text-xs font-semibold transition ${
-              filtroEsporte === esp.id
-                ? "bg-slate-900 text-white"
-                : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-            }`}
-          >
-            {esp.nome}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => void carregarDados()}
-          aria-label="Atualizar lista de peladas"
-          className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Atualizar</span>
-        </button>
-      </div>
+      {/* Placar de Resumo Conectado (4 colunas divididas por linhas finas) */}
+      <section className="mt-4 grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] border-t-2 border-t-[var(--color-rule-2)] bg-[var(--color-surface)] rounded-[6px] sm:grid-cols-4 sm:divide-y-0">
+        <div className="p-3.5">
+          <p className="text-xs font-medium text-[var(--color-muted)]">Status no semestre</p>
+          <div className="mt-1 flex items-center gap-1.5">
+            {user?.penalizado ? (
+              <ShieldAlert className="h-4 w-4 text-[var(--color-danger)]" aria-hidden="true" />
+            ) : (
+              <ShieldCheck className="h-4 w-4 text-[var(--color-ok)]" aria-hidden="true" />
+            )}
+            <span className="font-display text-xl font-extrabold uppercase text-[var(--color-ink)]">
+              {user ? (user.penalizado ? "Penalizado" : "Apto a jogar") : "Visitante"}
+            </span>
+          </div>
+          <p className="font-mono-num mt-0.5 text-xs text-[var(--color-muted)]">
+            {user ? `Faltas ${user.faltasSemestre}/2` : "Entre para se inscrever"}
+          </p>
+        </div>
+
+        <div className="p-3.5">
+          <p className="text-xs font-medium text-[var(--color-muted)]">Peladas abertas</p>
+          <p className="font-figure mt-1 text-3xl font-extrabold text-[var(--color-accent-blue)]">
+            {placarGeral.abertasCount}
+          </p>
+          <p className="text-xs text-[var(--color-muted)]">Rodadas programadas</p>
+        </div>
+
+        <div className="p-3.5">
+          <p className="text-xs font-medium text-[var(--color-muted)]">Vagas livres agora</p>
+          <p className="font-figure mt-1 text-3xl font-extrabold text-[var(--color-ink)]">
+            {placarGeral.vagasLivres}
+          </p>
+          <p className="text-xs text-[var(--color-muted)]">Inscrição imediata</p>
+        </div>
+
+        <div className="p-3.5">
+          <p className="text-xs font-medium text-[var(--color-muted)]">Fila FIFO</p>
+          <p className="font-figure mt-1 text-3xl font-extrabold text-[var(--color-ink)]">
+            {placarGeral.totalFila}
+          </p>
+          <p className="text-xs text-[var(--color-muted)]">Aguardando vaga</p>
+        </div>
+      </section>
 
       {erro ? (
-        <div role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-          <p className="font-semibold">{erro}</p>
+        <div
+          role="alert"
+          className="mt-4 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-4 text-sm text-[var(--color-ink)]"
+        >
+          <p className="font-semibold text-[var(--color-danger)]">{erro}</p>
           <button
             type="button"
             onClick={() => void carregarDados()}
-            className="mt-2 text-xs font-bold underline"
+            className="mt-1 text-xs font-bold underline"
           >
             Tentar novamente
           </button>
         </div>
       ) : null}
 
-      {/* Lista de Peladas */}
-      <section className="mt-4 space-y-4">
-        {carregando ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="h-52 animate-pulse rounded-2xl bg-slate-200" />
-            <div className="h-52 animate-pulse rounded-2xl bg-slate-200" />
+      {/* Tabela / Lista Conectada de Peladas */}
+      <section className="sheet mt-4 overflow-hidden">
+        {/* Barra de Filtros e Ações Integrada */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--color-rule-2)] bg-[var(--color-paper-2)] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por esporte">
+            <button
+              type="button"
+              onClick={() => setFiltroEsporte("TODOS")}
+              className={`min-h-9 rounded-[4px] px-3 text-xs font-bold transition-colors ${
+                filtroEsporte === "TODOS"
+                  ? "bg-[var(--color-ink)] text-white"
+                  : "border border-[var(--color-rule)] bg-white text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]"
+              }`}
+            >
+              Todos
+            </button>
+            {esportes.map((esp) => (
+              <button
+                key={esp.id}
+                type="button"
+                onClick={() => setFiltroEsporte(esp.id)}
+                className={`min-h-9 rounded-[4px] px-3 text-xs font-bold transition-colors ${
+                  filtroEsporte === esp.id
+                    ? "bg-[var(--color-accent-blue)] text-white"
+                    : "border border-[var(--color-rule)] bg-white text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]"
+                }`}
+              >
+                {esp.nome}
+              </button>
+            ))}
           </div>
-        ) : peladasFiltradas.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
-            <CalendarDays className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-            <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
-              {dbUnconfigured
-                ? "Aguardando conexão com o banco PostgreSQL"
-                : "Nenhuma pelada encontrada para este filtro"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              {user?.papel === "ADMIN"
-                ? "Crie um grupo e agende sua primeira partida ou ative a recorrência automática de 14 dias."
-                : "Selecione outro esporte ou aguarde o organizador agendar a próxima partida."}
-            </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void carregarDados()}
+              aria-label="Atualizar lista de peladas"
+              className="btn-sport btn-mikasa-outline min-h-9 px-3 text-xs"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Atualizar</span>
+            </button>
+
             {user?.papel === "ADMIN" ? (
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Link
-                  href="/grupos"
-                  className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  Gerenciar Grupos e Quadras
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setModalAgendar(true)}
-                  className="inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-                >
-                  + Agendar Pelada
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setModalAgendar(true)}
+                className="btn-sport btn-mikasa-blue min-h-9 px-3.5 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Agendar Pelada</span>
+              </button>
+            ) : !user ? (
+              <Link
+                href="/login"
+                className="btn-sport btn-mikasa-yellow min-h-9 px-3.5 text-xs font-bold"
+              >
+                Entrar / Criar Conta
+              </Link>
             ) : null}
           </div>
+        </div>
+
+        {carregando ? (
+          <div className="h-64 animate-pulse bg-[var(--color-paper-2)]" />
+        ) : peladasFiltradas.length === 0 ? (
+          <div className="p-8 text-center">
+            <CalendarDays className="mx-auto h-9 w-9 text-[var(--color-muted)]" aria-hidden="true" />
+            <h2 className="mt-2 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
+              {dbUnconfigured
+                ? "Aguardando conexão com o banco PostgreSQL"
+                : "Nenhuma pelada encontrada neste filtro"}
+            </h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              {user?.papel === "ADMIN"
+                ? "Crie um grupo ou agende uma nova partida para abrir inscrições."
+                : "Selecione outro esporte acima ou acompanhe o calendário dos grupos."}
+            </p>
+          </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <ul className="divide-y divide-[var(--color-rule)]">
             {peladasFiltradas.map((pelada) => {
               const vagasRestantes = Math.max(0, pelada.limiteMaximo - pelada.totalInscritos);
               const lotada = vagasRestantes === 0;
@@ -340,137 +385,208 @@ export default function PeladasHomePage() {
               const rateioEstimado =
                 pelada.limiteMaximo > 0 ? pelada.valorQuadra / pelada.limiteMaximo : 0;
 
-              let statusBadgeTone: "emerald" | "amber" | "blue" | "rose" | "slate" = "emerald";
-              let statusLabel: string = pelada.status;
+              const dt = new Date(pelada.dataHora);
+              const diaMes = dt.toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "2-digit",
+              });
+              const diaSemana = dt.toLocaleDateString("pt-BR", { weekday: "short" });
+              const horario = dt.toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+
+              let statusBadgeTone: "ok" | "yellow" | "blue" | "danger" | "outline" = "ok";
+              let statusLabel = "Aberta";
               if (pelada.status === "ABERTA" && lotada) {
-                statusBadgeTone = "rose";
-                statusLabel = "LOTADA";
+                statusBadgeTone = "yellow";
+                statusLabel = "Lotada";
               } else if (pelada.status === "EM_ANDAMENTO") {
                 statusBadgeTone = "blue";
-                statusLabel = "EM ANDAMENTO";
+                statusLabel = "Em andamento";
               } else if (pelada.status === "CONCLUIDA") {
-                statusBadgeTone = "slate";
-                statusLabel = "CONCLUÍDA";
+                statusBadgeTone = "outline";
+                statusLabel = "Concluída";
               } else if (pelada.status === "CANCELADA") {
-                statusBadgeTone = "rose";
-                statusLabel = "CANCELADA";
+                statusBadgeTone = "danger";
+                statusLabel = "Cancelada";
               }
 
               return (
-                <article
+                <li
                   key={pelada.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300"
+                  className="grid grid-cols-1 items-center gap-4 p-4 transition-colors hover:bg-[var(--color-paper)] md:grid-cols-12"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <StatusBadge tone="blue">
-                        {pelada.grupo.esporte.nome.toUpperCase()}
-                        {pelada.recorrente ? " • RECORRENTE" : ""}
-                      </StatusBadge>
-                      <StatusBadge tone={statusBadgeTone}>{statusLabel}</StatusBadge>
-                    </div>
-
-                    <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
-                      {pelada.grupo.nome}
-                    </h2>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                      <span>
-                        {pelada.quadra.nome} — {pelada.quadra.cidade}
+                  {/* Coluna Data e Hora */}
+                  <div className="flex items-center gap-3 md:col-span-2 md:block">
+                    <div className="inline-flex min-w-20 flex-col items-center justify-center rounded-[4px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2.5 py-2 text-center md:w-full">
+                      <span className="text-[11px] font-bold text-[var(--color-accent-blue)]">
+                        {diaSemana}
                       </span>
-                    </p>
+                      <span className="font-figure text-2xl font-extrabold text-[var(--color-ink)]">
+                        {diaMes}
+                      </span>
+                      <span className="font-mono-num text-xs font-semibold text-[var(--color-ink-2)]">
+                        {horario}
+                      </span>
+                    </div>
+                  </div>
 
-                    <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
-                      <div className="flex items-center gap-1.5 text-slate-700">
-                        <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                        <span className="font-mono-num font-medium">
-                          {new Date(pelada.dataHora).toLocaleString("pt-BR", {
-                            weekday: "short",
-                            day: "2-digit",
-                            month: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-end gap-1.5 text-slate-700">
-                        <Wallet className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                        <span className="font-mono-num font-semibold">
-                          R$ {rateioEstimado.toFixed(2).replace(".", ",")} / est.
-                        </span>
-                      </div>
+                  {/* Coluna Informações da Partida */}
+                  <div className="space-y-1.5 md:col-span-6">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge tone="blue">{pelada.grupo.esporte.nome}</StatusBadge>
+                      <StatusBadge tone={statusBadgeTone}>{statusLabel}</StatusBadge>
+                      {pelada.recorrente ? (
+                        <StatusBadge tone="outline">Recorrente 14d</StatusBadge>
+                      ) : null}
+                      {jaInscrito ? <StatusBadge tone="ok">Você inscrito</StatusBadge> : null}
+                      {naFila ? <StatusBadge tone="yellow">Na fila</StatusBadge> : null}
                     </div>
 
-                    {/* Barra de ocupação */}
-                    <div className="mt-3 space-y-1.5">
+                    <h3 className="font-display text-xl font-extrabold uppercase text-[var(--color-ink)]">
+                      {pelada.grupo.nome}
+                    </h3>
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-ink-2)]">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-[var(--color-accent-blue)]" aria-hidden="true" />
+                        <span>
+                          {pelada.quadra.nome}, {pelada.quadra.cidade} (
+                          {pelada.quadra.coberta ? "Coberta" : "Aberta"})
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Wallet className="h-3.5 w-3.5 text-[var(--color-ok)]" aria-hidden="true" />
+                        <span className="font-mono-num font-semibold">
+                          R$ {rateioEstimado.toFixed(2).replace(".", ",")} estimado / atleta
+                        </span>
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--color-muted)]">
+                      Organização: {pelada.admin.nome}
+                    </p>
+                  </div>
+
+                  {/* Coluna Vagas e Ação */}
+                  <div className="space-y-2.5 md:col-span-4">
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                          <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)]">
+                          <Users className="h-3.5 w-3.5 text-[var(--color-accent-blue)]" aria-hidden="true" />
                           <span className="font-mono-num">
                             {pelada.totalInscritos} / {pelada.limiteMaximo} inscritos
                           </span>
                         </span>
-                        {pelada.totalFilaEspera > 0 ? (
-                          <span className="font-mono-num font-semibold text-amber-700">
-                            Fila FIFO: {pelada.totalFilaEspera}
-                          </span>
-                        ) : null}
+                        <span className="font-mono-num text-[var(--color-muted)]">
+                          {pelada.totalFilaEspera > 0
+                            ? `${pelada.totalFilaEspera} na fila FIFO`
+                            : `${vagasRestantes} vaga(s)`}
+                        </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2 w-full overflow-hidden rounded-[2px] bg-[var(--color-paper-2)]">
                         <div
-                          className={`h-full rounded-full transition-all ${
-                            lotada ? "bg-amber-500" : "bg-emerald-500"
+                          className={`h-full ${
+                            lotada
+                              ? "bg-[var(--color-accent-yellow-deep)]"
+                              : "bg-[var(--color-accent-blue)]"
                           }`}
                           style={{ width: `${ocupacaoPct}%` }}
                         />
                       </div>
                     </div>
-                  </div>
 
-                  <div className="mt-4">
                     <Link
                       href={`/peladas/${pelada.id}`}
-                      className={`inline-flex min-h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-semibold transition ${
+                      className={`btn-sport w-full px-4 text-sm ${
                         jaInscrito
-                          ? "bg-slate-900 text-white hover:bg-slate-800"
-                          : naFila
-                            ? "bg-amber-100 text-amber-900 ring-1 ring-amber-300 hover:bg-amber-200"
-                            : lotada && pelada.status === "ABERTA"
-                              ? "bg-amber-500 text-slate-950 hover:bg-amber-400"
-                              : pelada.status === "ABERTA"
-                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+                          ? "btn-mikasa-ink"
+                          : lotada && pelada.status === "ABERTA"
+                            ? "btn-mikasa-yellow font-bold"
+                            : pelada.status === "ABERTA"
+                              ? "btn-mikasa-blue"
+                              : "btn-mikasa-outline"
                       }`}
                     >
                       {jaInscrito
-                        ? "Você está inscrito • Abrir Detalhes"
+                        ? "Confirmado (ver detalhes)"
                         : naFila
-                          ? "Na Lista de Espera • Ver Posição"
+                          ? "Ver posição na fila"
                           : pelada.status === "ABERTA" && lotada
                             ? "Entrar na Lista de Espera"
                             : pelada.status === "ABERTA"
-                              ? `Inscrever-se Agora (${vagasRestantes} ${vagasRestantes === 1 ? "vaga" : "vagas"})`
-                              : "Ver Detalhes da Partida"}
+                              ? `Inscrever-se (${vagasRestantes} ${vagasRestantes === 1 ? "vaga" : "vagas"})`
+                              : "Ver Súmula e Avaliação"}
                     </Link>
                   </div>
-                </article>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </section>
 
-      {user?.papel === "ADMIN" ? (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/grupos"
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Gerenciar Grupos, Quadras &amp; Recorrência</span>
-          </Link>
+      {/* Guia Operacional & Quadras Parceiras Conectadas */}
+      <section className="sheet mt-4 grid divide-y divide-[var(--color-rule)] md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="p-4 sm:p-5">
+          <h2 className="font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+            Regulamento Rápido da Liga
+          </h2>
+          <dl className="mt-3 divide-y divide-[var(--color-rule)] text-xs">
+            <div className="flex justify-between gap-4 py-2">
+              <dt className="font-semibold text-[var(--color-ink)]">Faltas no semestre (RN03)</dt>
+              <dd className="text-right text-[var(--color-muted)]">2 faltas bloqueiam novas inscrições</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-2">
+              <dt className="font-semibold text-[var(--color-ink)]">Cancelamento sem falta (RN06)</dt>
+              <dd className="text-right text-[var(--color-muted)]">Até 48h antes da partida</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-2">
+              <dt className="font-semibold text-[var(--color-ink)]">Sorteio equilibrado (RN07/12)</dt>
+              <dd className="text-right text-[var(--color-muted)]">Só presentes, separado por posição</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-2">
+              <dt className="font-semibold text-[var(--color-ink)]">Votação MVP (RN17)</dt>
+              <dd className="text-right text-[var(--color-muted)]">1 voto por presente, sem autovoto</dd>
+            </div>
+          </dl>
         </div>
-      ) : null}
+
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+              Quadras Cadastradas
+            </h2>
+            <Link
+              href="/grupos"
+              className="text-xs font-bold text-[var(--color-accent-blue)] hover:underline"
+            >
+              Gerenciar grupos e quadras
+            </Link>
+          </div>
+          {quadras.length === 0 ? (
+            <p className="mt-3 text-xs text-[var(--color-muted)]">
+              Nenhuma quadra listada no momento.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-[var(--color-rule)] text-xs">
+              {quadras.map((q) => (
+                <li key={q.id} className="flex items-center justify-between gap-2 py-2">
+                  <div>
+                    <p className="font-semibold text-[var(--color-ink)]">{q.nome}</p>
+                    <p className="text-[var(--color-muted)]">
+                      {q.cidade}, {q.coberta ? "Quadra coberta" : "Quadra aberta"}
+                    </p>
+                  </div>
+                  <span className="font-mono-num font-bold text-[var(--color-accent-blue)]">
+                    R$ {q.valorHora.toFixed(2).replace(".", ",")}/h
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
 
       <ModalDialog
         open={modalAgendar}
@@ -480,15 +596,15 @@ export default function PeladasHomePage() {
       >
         <form onSubmit={handleAgendarPelada} className="space-y-4">
           {formErro ? (
-            <div role="alert" className="rounded-xl bg-rose-50 p-3 text-xs font-medium text-rose-800">
+            <div role="alert" className="rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3 text-xs font-medium text-[var(--color-danger)]">
               {formErro}
             </div>
           ) : null}
 
           {grupos.length === 0 ? (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[var(--color-muted)]">
               Crie primeiro um grupo em{" "}
-              <Link href="/grupos" className="font-semibold text-emerald-700 underline">
+              <Link href="/grupos" className="font-semibold text-[var(--color-accent-blue)] underline">
                 Grupos
               </Link>
               .
@@ -496,7 +612,7 @@ export default function PeladasHomePage() {
           ) : (
             <>
               <div>
-                <label htmlFor="ag-grupo" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="ag-grupo" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Grupo
                 </label>
                 <select
@@ -504,7 +620,7 @@ export default function PeladasHomePage() {
                   required
                   value={grupoId}
                   onChange={(e) => setGrupoId(e.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base"
+                  className="input-sport mt-1.5 w-full px-3"
                 >
                   {grupos.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -515,7 +631,7 @@ export default function PeladasHomePage() {
               </div>
 
               <div>
-                <label htmlFor="ag-quadra" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="ag-quadra" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Quadra
                 </label>
                 <select
@@ -527,18 +643,18 @@ export default function PeladasHomePage() {
                     const q = quadras.find((item) => item.id === e.target.value);
                     if (q) setValorQuadra(String(q.valorHora));
                   }}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base"
+                  className="input-sport mt-1.5 w-full px-3"
                 >
                   {quadrasCompativeis.map((q) => (
                     <option key={q.id} value={q.id}>
-                      {q.nome} — R$ {q.valorHora.toFixed(2)}
+                      {q.nome} (R$ {q.valorHora.toFixed(2)})
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label htmlFor="ag-data" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="ag-data" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Data e Horário
                 </label>
                 <input
@@ -547,13 +663,13 @@ export default function PeladasHomePage() {
                   required
                   value={dataHora}
                   onChange={(e) => setDataHora(e.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base"
+                  className="input-sport mt-1.5 w-full px-3"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="ag-limite" className="block text-sm font-semibold text-slate-800">
+                  <label htmlFor="ag-limite" className="block text-sm font-semibold text-[var(--color-ink)]">
                     Limite de vagas
                   </label>
                   <input
@@ -563,11 +679,11 @@ export default function PeladasHomePage() {
                     required
                     value={limiteMaximo}
                     onChange={(e) => setLimiteMaximo(e.target.value.replace(/\D/g, ""))}
-                    className="font-mono-num mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base"
+                    className="input-sport font-mono-num mt-1.5 w-full px-3"
                   />
                 </div>
                 <div>
-                  <label htmlFor="ag-valor" className="block text-sm font-semibold text-slate-800">
+                  <label htmlFor="ag-valor" className="block text-sm font-semibold text-[var(--color-ink)]">
                     Valor da quadra (R$)
                   </label>
                   <input
@@ -578,7 +694,7 @@ export default function PeladasHomePage() {
                     required
                     value={valorQuadra}
                     onChange={(e) => setValorQuadra(e.target.value)}
-                    className="font-mono-num mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base"
+                    className="input-sport font-mono-num mt-1.5 w-full px-3"
                   />
                 </div>
               </div>
@@ -586,7 +702,7 @@ export default function PeladasHomePage() {
               <button
                 type="submit"
                 disabled={salvando}
-                className="min-h-12 w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="btn-sport btn-mikasa-blue w-full px-4 text-sm"
               >
                 {salvando ? "Agendando..." : "Confirmar Agendamento"}
               </button>

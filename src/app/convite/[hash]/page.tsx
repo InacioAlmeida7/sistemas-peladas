@@ -57,41 +57,38 @@ export default function ConviteHashPage({
     <AppShell title="Convite para Pelada" subtitle={`Código ${hash}`}>
       <div className="mx-auto max-w-md">
         {carregando ? (
-          <div className="h-56 animate-pulse rounded-2xl bg-slate-200" />
+          <div className="h-56 animate-pulse rounded-[6px] bg-[var(--color-paper-2)]" />
         ) : erro ? (
-          <div className="rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-xs">
-            <AlertCircle className="mx-auto h-10 w-10 text-rose-600" aria-hidden="true" />
-            <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+          <div className="sheet border-l-4 border-l-[var(--color-danger)] p-6 text-center">
+            <AlertCircle className="mx-auto h-10 w-10 text-[var(--color-danger)]" aria-hidden="true" />
+            <h2 className="mt-3 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
               Convite não encontrado
             </h2>
-            <p className="mt-1 text-sm text-slate-600">{erro}</p>
-            <Link
-              href="/"
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
-            >
+            <p className="mt-1 text-sm text-[var(--color-muted)]">{erro}</p>
+            <Link href="/" className="btn-sport btn-mikasa-ink mt-5 w-full">
               Ver Peladas Disponíveis
             </Link>
           </div>
         ) : dados ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="sheet p-6">
             <div className="flex items-center justify-between gap-2">
               <StatusBadge tone="blue">{dados.pelada.grupo.esporte.nome}</StatusBadge>
-              <StatusBadge tone={dados.valido ? "emerald" : "rose"}>
-                {dados.valido ? "CONVITE VÁLIDO" : "CONVITE INDISPONÍVEL"}
+              <StatusBadge tone={dados.valido ? "ok" : "danger"}>
+                {dados.valido ? "Convite válido" : "Convite indisponível"}
               </StatusBadge>
             </div>
 
-            <h2 className="mt-3 font-display text-xl font-bold text-slate-900">
+            <h2 className="mt-3 font-display text-2xl font-extrabold uppercase text-[var(--color-ink)]">
               {dados.pelada.grupo.nome}
             </h2>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-              <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--color-ink-2)]">
+              <MapPin className="h-4 w-4 shrink-0 text-[var(--color-accent-blue)]" aria-hidden="true" />
               <span>
-                {dados.pelada.quadra.nome} — {dados.pelada.quadra.cidade}
+                {dados.pelada.quadra.nome}, {dados.pelada.quadra.cidade}
               </span>
             </p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-              <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--color-ink-2)]">
+              <CalendarDays className="h-4 w-4 shrink-0 text-[var(--color-accent-blue)]" aria-hidden="true" />
               <span className="font-mono-num">
                 {new Date(dados.pelada.dataHora).toLocaleString("pt-BR")}
               </span>
@@ -100,15 +97,15 @@ export default function ConviteHashPage({
             {!dados.valido ? (
               <div
                 role="alert"
-                className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-900"
+                className="mt-4 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm font-medium text-[var(--color-danger)]"
               >
                 {dados.motivo ?? "Este convite não está mais ativo (RN08/RN09)."}
               </div>
             ) : (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-900">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <div className="mt-4 flex items-center gap-2 rounded-[6px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3.5 text-xs font-semibold text-[var(--color-ink)]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-ok)]" aria-hidden="true" />
                 <span>
-                  Vagas preenchidas: {dados.pelada.totalInscritos}/{dados.pelada.limiteMaximo} • Usos do link:{" "}
+                  Vagas: {dados.pelada.totalInscritos}/{dados.pelada.limiteMaximo} | Usos do link:{" "}
                   {dados.link.totalUsado}/{dados.link.usoUnico ? 1 : dados.link.limiteUsos}
                 </span>
               </div>
@@ -118,16 +115,13 @@ export default function ConviteHashPage({
               {dados.valido ? (
                 <Link
                   href={`/peladas/${dados.pelada.id}?convite=${encodeURIComponent(dados.link.codigoHash)}`}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="btn-sport btn-mikasa-blue w-full px-4 text-sm"
                 >
                   <span>Abrir Pelada e Garantir Vaga</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : null}
-              <Link
-                href="/"
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
+              <Link href="/" className="btn-sport btn-mikasa-outline w-full px-4 text-sm">
                 Voltar ao Painel
               </Link>
             </div>

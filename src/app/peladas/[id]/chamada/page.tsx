@@ -44,11 +44,11 @@ interface PeladaChamadaInfo {
   }>;
 }
 
-const TEAM_STYLES = [
-  { border: "border-blue-200 bg-blue-50/70", badge: "bg-blue-600 text-white" },
-  { border: "border-emerald-200 bg-emerald-50/70", badge: "bg-emerald-600 text-white" },
-  { border: "border-amber-200 bg-amber-50/70", badge: "bg-amber-500 text-slate-950" },
-  { border: "border-slate-300 bg-slate-50", badge: "bg-slate-800 text-white" },
+const TEAM_TOP_BAR = [
+  "border-t-4 border-t-[var(--color-accent-blue)]",
+  "border-t-4 border-t-[var(--color-accent-yellow)]",
+  "border-t-4 border-t-[var(--color-ink)]",
+  "border-t-4 border-t-[var(--color-ok)]",
 ];
 
 export default function ChamadaSorteioPage({
@@ -180,12 +180,12 @@ export default function ChamadaSorteioPage({
   return (
     <AppShell
       title="Chamada e Sorteio"
-      subtitle={pelada ? `${pelada.grupo.nome} • ${pelada.grupo.esporte.nome}` : "Carregando..."}
+      subtitle={pelada ? `${pelada.grupo.nome} — ${pelada.grupo.esporte.nome}` : "Carregando..."}
     >
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <Link
           href={`/peladas/${id}`}
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-[var(--color-accent-blue)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Detalhes da Pelada</span>
@@ -193,59 +193,61 @@ export default function ChamadaSorteioPage({
         {pelada?.status === "CONCLUIDA" ? (
           <Link
             href={`/peladas/${id}/avaliacao`}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-3 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+            className="btn-sport btn-mikasa-yellow min-h-10 px-3 text-xs font-bold"
           >
-            <span>Avaliar Atletas &amp; MVP</span>
+            Avaliar Atletas &amp; MVP
           </Link>
         ) : null}
       </div>
 
       {erro ? (
-        <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-900">
+        <div role="alert" className="mb-4 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm font-medium text-[var(--color-danger)]">
           {erro}
         </div>
       ) : null}
 
       {sucesso ? (
-        <div role="status" aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">
+        <div role="status" aria-live="polite" className="mb-4 rounded-[6px] border border-[var(--color-ok)] bg-white p-3.5 text-sm font-semibold text-[var(--color-ok)]">
           {sucesso}
         </div>
       ) : null}
 
       {carregando ? (
-        <div className="space-y-4">
-          <div className="h-52 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
-        </div>
+        <div className="h-64 animate-pulse rounded-[6px] bg-[var(--color-paper-2)]" />
       ) : pelada ? (
-        <div className="space-y-5">
-          {/* 1. Chamada de Presença (RN12) */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                <ClipboardCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+        <div className="space-y-4">
+          {/* 1. Chamada de Presença Conectada */}
+          <section className="sheet overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+                <ClipboardCheck className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
                 <span>1. Chamada de Presença (RN12)</span>
               </h2>
-              <StatusBadge tone={pelada.presencasConfirmadas ? "emerald" : "amber"}>
-                {pelada.presencasConfirmadas ? "CONCLUÍDA" : "PENDENTE"}
+              <StatusBadge tone={pelada.presencasConfirmadas ? "ok" : "yellow"}>
+                {pelada.presencasConfirmadas ? "Concluída" : "Pendente"}
               </StatusBadge>
             </div>
 
             {pelada.inscricoes.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">Não há atletas inscritos para chamada.</p>
+              <p className="p-5 text-sm text-[var(--color-muted)]">
+                Não há atletas inscritos para chamada.
+              </p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
+              <ul className="divide-y divide-[var(--color-rule)]">
                 {pelada.inscricoes.map((ins) => {
                   const estaPresente = Boolean(presencas[ins.usuarioId]);
                   return (
-                    <li key={ins.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <li
+                      key={ins.id}
+                      className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[var(--color-paper)]"
+                    >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900">
+                        <p className="truncate text-sm font-bold text-[var(--color-ink)]">
                           {ins.nome}
                           {ins.posicao ? ` (${ins.posicao.nome})` : ""}
                         </p>
-                        <p className="font-mono-num text-xs text-slate-500">
-                          Média histórica: {ins.mediaHistorica.toFixed(2)}
+                        <p className="font-mono-num text-xs text-[var(--color-muted)]">
+                          Média histórica {ins.mediaHistorica.toFixed(2).replace(".", ",")}
                         </p>
                       </div>
 
@@ -259,27 +261,31 @@ export default function ChamadaSorteioPage({
                             }))
                           }
                           aria-pressed={estaPresente}
-                          className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition ${
+                          className={`inline-flex min-h-10 items-center gap-1.5 rounded-[4px] px-3 text-xs font-bold transition-colors ${
                             estaPresente
-                              ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300"
-                              : "bg-rose-100 text-rose-800 ring-1 ring-rose-300"
+                              ? "bg-[var(--color-ok)] text-white"
+                              : "bg-[var(--color-danger)] text-white"
                           }`}
                         >
                           {estaPresente ? (
                             <>
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>PRESENTE</span>
+                              <span>Presente</span>
                             </>
                           ) : (
                             <>
                               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>FALTA (+1)</span>
+                              <span>Falta (+1)</span>
                             </>
                           )}
                         </button>
                       ) : (
-                        <StatusBadge tone={ins.presente ? "emerald" : "rose"}>
-                          {ins.presente ? "PRESENTE" : pelada.presencasConfirmadas ? "FALTA" : "AGUARDANDO"}
+                        <StatusBadge tone={ins.presente ? "ok" : "danger"}>
+                          {ins.presente
+                            ? "Presente"
+                            : pelada.presencasConfirmadas
+                              ? "Falta"
+                              : "Aguardando"}
                         </StatusBadge>
                       )}
                     </li>
@@ -289,25 +295,25 @@ export default function ChamadaSorteioPage({
             )}
 
             {isOrganizador && pelada.inscricoes.length > 0 ? (
-              <div className="mt-4 space-y-2.5">
+              <div className="space-y-3 border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] p-4">
                 <button
                   type="button"
                   disabled={processando}
                   onClick={() => void handleSalvarChamada()}
-                  className="min-h-12 w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  className="btn-sport btn-mikasa-ink w-full text-sm"
                 >
                   {processando ? "Salvando..." : "Salvar Chamada de Presença"}
                 </button>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label htmlFor="qtd-equipes" className="text-xs font-semibold text-slate-700">
-                    Qtd. de times:
+                  <label htmlFor="qtd-equipes" className="text-xs font-semibold text-[var(--color-ink)]">
+                    Times:
                   </label>
                   <select
                     id="qtd-equipes"
                     value={numEquipes}
                     onChange={(e) => setNumEquipes(e.target.value)}
-                    className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold"
+                    className="input-sport min-h-11 px-3 text-sm font-semibold"
                   >
                     <option value="2">2 equipes</option>
                     <option value="3">3 equipes</option>
@@ -317,7 +323,7 @@ export default function ChamadaSorteioPage({
                     type="button"
                     disabled={processando || !pelada.presencasConfirmadas}
                     onClick={() => void handleSortearEquipes()}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                    className="btn-sport btn-mikasa-blue flex-1 px-4 text-sm"
                   >
                     {equipes.length > 0 ? (
                       <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -333,61 +339,55 @@ export default function ChamadaSorteioPage({
                 </div>
 
                 {!pelada.presencasConfirmadas ? (
-                  <p className="text-xs font-medium text-amber-800">
-                    Trava RN12 ativa: salve a chamada de presença para desbloquear o sorteio.
+                  <p className="text-xs font-semibold text-[var(--color-ink-2)]">
+                    Trava RN12 ativa: salve a chamada de presença para liberar o sorteio.
                   </p>
                 ) : null}
               </div>
             ) : null}
           </section>
 
-          {/* 2. Equipes Sorteadas */}
-          <section className="space-y-3">
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-              <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
-              <span>2. Composição das Equipes</span>
-            </h2>
+          {/* 2. Equipes Sorteadas Conectadas */}
+          <section className="sheet overflow-hidden">
+            <div className="border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+                <Users className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
+                <span>2. Composição das Equipes</span>
+              </h2>
+            </div>
 
             {equipes.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-xs">
+              <div className="p-6 text-center text-sm text-[var(--color-muted)]">
                 Nenhuma equipe sorteada ainda para esta pelada.
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {equipes.map((eq, idx) => {
-                  const style = TEAM_STYLES[idx % TEAM_STYLES.length];
-                  return (
-                    <article
-                      key={eq.id}
-                      className={`rounded-2xl border p-4 shadow-xs ${style.border}`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-base font-bold text-slate-900">
-                          {eq.nome}
-                        </h3>
-                        <span
-                          className={`font-mono-num rounded-full px-3 py-1 text-xs font-bold ${style.badge}`}
-                        >
-                          Nível {eq.nivelMedio.toFixed(2).replace(".", ",")}
-                        </span>
-                      </div>
+              <div className="grid divide-y divide-[var(--color-rule)] md:grid-cols-2 md:divide-x md:divide-y-0">
+                {equipes.map((eq, idx) => (
+                  <article key={eq.id} className={`p-4 ${TEAM_TOP_BAR[idx % TEAM_TOP_BAR.length]}`}>
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--color-rule)] pb-2">
+                      <h3 className="font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+                        {eq.nome}
+                      </h3>
+                      <StatusBadge tone={idx % 2 === 0 ? "blue" : "yellow"}>
+                        Nível {eq.nivelMedio.toFixed(2).replace(".", ",")}
+                      </StatusBadge>
+                    </div>
 
-                      <ul className="mt-3 space-y-1.5 text-sm text-slate-800">
-                        {eq.jogadores.map((jog) => (
-                          <li key={jog.id} className="flex items-center justify-between gap-2">
-                            <span>
-                              • {jog.nome}
-                              {jog.posicao ? ` — ${jog.posicao.nome}` : ""}
-                            </span>
-                            <span className="font-mono-num text-xs font-semibold text-slate-600">
-                              ({jog.nivel.toFixed(1).replace(".", ",")})
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  );
-                })}
+                    <ul className="mt-2 divide-y divide-[var(--color-rule)] text-sm">
+                      {eq.jogadores.map((jog) => (
+                        <li key={jog.id} className="flex items-center justify-between gap-2 py-2">
+                          <span className="font-medium text-[var(--color-ink)]">
+                            {jog.nome}
+                            {jog.posicao ? ` — ${jog.posicao.nome}` : ""}
+                          </span>
+                          <span className="font-mono-num text-xs font-bold text-[var(--color-muted)]">
+                            {jog.nivel.toFixed(1).replace(".", ",")}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
               </div>
             )}
           </section>
@@ -397,7 +397,7 @@ export default function ChamadaSorteioPage({
               type="button"
               disabled={processando || !pelada.presencasConfirmadas}
               onClick={() => void handleFinalizarPartida()}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+              className="btn-sport btn-mikasa-yellow w-full px-4 text-sm font-bold"
             >
               <Flag className="h-4 w-4" aria-hidden="true" />
               <span>Finalizar Partida e Liberar Avaliação</span>

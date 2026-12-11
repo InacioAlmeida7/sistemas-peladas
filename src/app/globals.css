@@ -1,40 +1,179 @@
+/* Hallmark · Sport (by request: Mikasa V200W palette) · genre: editorial · shape: app screen · redesign: full · surface: absolute · posture: restrained · nav: header-tabs · footer: mobile-bar · hero: scoreboard-strip */
+/* critique: replaced rounded card grids, pastel pill badges and decorative dots with connected ruled sheets, Mikasa cobalt/gold fills and Saira Condensed tabular figures */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f4f6f9;
-  --bg-surface: #ffffff;
-  --bg-slate: #0f172a;
-  --border-subtle: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --accent-emerald: #10b981;
-  --accent-amber: #f59e0b;
-  --accent-blue: #2563eb;
-  --accent-rose: #e11d48;
+  --color-paper: #f5f7fa;
+  --color-paper-2: #eaeff6;
+  --color-surface: #fbfcfe;
+  --color-on-dark: #fbfcfe;
+  --color-backdrop: rgba(10, 24, 51, 0.65);
+  --color-ink: #0a1833;
+  --color-ink-2: #1d345d;
+  --color-muted: #50617d;
+  --color-rule: #cdd7e6;
+  --color-rule-2: #0a1833;
+  --color-accent-blue: #0047ab;
+  --color-accent-blue-deep: #003582;
+  --color-accent-blue-tint: #eef4fc;
+  --color-accent-yellow: #ffd000;
+  --color-accent-yellow-deep: #e0b400;
+  --color-accent-yellow-tint: #fff9db;
+  --color-ok: #0e7c52;
+  --color-danger: #c81e3a;
+  --color-danger-tint: #fdf2f4;
+  --font-display: "Saira Condensed", system-ui, sans-serif;
+  --font-body: "Albert Sans", system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-panel: 6px;
+  --radius-control: 6px;
+  --radius-tag: 4px;
+  --dur-micro: 140ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-outlier);
 }
 
+html,
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-synthesis: none;
 }
 
 h1,
 h2,
 h3,
 .font-display {
-  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .font-mono-num {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-variant-numeric: tabular-nums;
+}
+
+.font-figure {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+.sheet {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-top: 2px solid var(--color-rule-2);
+  border-radius: var(--radius-panel);
+}
+
+.sheet-flat {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-panel);
+}
+
+.btn-sport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  white-space: nowrap;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.btn-sport:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-sport:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn-mikasa-blue {
+  background-color: var(--color-accent-blue);
+  color: var(--color-on-dark);
+  border: 1px solid var(--color-accent-blue-deep);
+}
+
+.btn-mikasa-blue:hover:not(:disabled) {
+  background-color: var(--color-accent-blue-deep);
+}
+
+.btn-mikasa-yellow {
+  background-color: var(--color-accent-yellow);
+  color: var(--color-ink);
+  border: 1px solid var(--color-accent-yellow-deep);
+}
+
+.btn-mikasa-yellow:hover:not(:disabled) {
+  background-color: var(--color-accent-yellow-deep);
+}
+
+.btn-mikasa-ink {
+  background-color: var(--color-ink);
+  color: var(--color-on-dark);
+  border: 1px solid var(--color-ink);
+}
+
+.btn-mikasa-ink:hover:not(:disabled) {
+  background-color: var(--color-ink-2);
+}
+
+.btn-mikasa-outline {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+}
+
+.btn-mikasa-outline:hover:not(:disabled) {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-ink-2);
+}
+
+.input-sport {
+  min-height: 46px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1rem;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.input-sport:focus-visible {
+  border-color: var(--color-accent-blue);
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 1px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--color-accent-yellow);
+  color: var(--color-ink);
 }
 
 .visually-hidden {
@@ -54,9 +193,9 @@ h3,
   left: -9999px;
   top: 0.75rem;
   z-index: 100;
-  border-radius: 0.75rem;
-  background-color: #0f172a;
-  color: #ffffff;
+  border-radius: var(--radius-control);
+  background-color: var(--color-ink);
+  color: var(--color-on-dark);
   padding: 0.75rem 1rem;
   font-weight: 600;
   font-size: 0.875rem;
@@ -64,33 +203,36 @@ h3,
 
 .skip-link:focus {
   left: 0.75rem;
-  outline: 3px solid #10b981;
+  outline: 2px solid var(--color-accent-yellow);
   outline-offset: 2px;
 }
 
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.62);
-  backdrop-filter: blur(4px);
+  background: var(--color-backdrop);
 }
 
 dialog[open] {
-  animation: modal-fade-in 160ms ease-out;
+  animation: modal-fade-in 140ms var(--ease-out);
 }
 
 @keyframes modal-fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.99);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   dialog[open] {
     animation: none;
+  }
+  .btn-sport,
+  .input-sport {
+    transition: none;
   }
   * {
     scroll-behavior: auto !important;

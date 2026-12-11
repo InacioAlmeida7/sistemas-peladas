@@ -93,7 +93,6 @@ export default function PeladaDetalhesPage({
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
 
-  // Modal Link de Convite
   const [modalConvite, setModalConvite] = useState(false);
   const [usoUnico, setUsoUnico] = useState(false);
   const [limiteUsos, setLimiteUsos] = useState("15");
@@ -218,12 +217,12 @@ export default function PeladaDetalhesPage({
   return (
     <AppShell
       title={pelada ? `${pelada.grupo.nome}` : "Detalhes da Pelada"}
-      subtitle={pelada ? `${pelada.grupo.esporte.nome} • ${pelada.quadra.nome}` : "Carregando..."}
+      subtitle={pelada ? `${pelada.grupo.esporte.nome} (${pelada.quadra.nome})` : "Carregando..."}
     >
-      <div className="mb-4">
+      <div className="mb-3">
         <Link
           href="/"
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-[var(--color-accent-blue)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Voltar para Peladas</span>
@@ -231,97 +230,89 @@ export default function PeladaDetalhesPage({
       </div>
 
       {erro ? (
-        <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-900">
+        <div role="alert" className="mb-4 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm font-medium text-[var(--color-danger)]">
           {erro}
         </div>
       ) : null}
 
       {sucesso ? (
-        <div role="status" aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">
+        <div role="status" aria-live="polite" className="mb-4 rounded-[6px] border border-[var(--color-ok)] bg-white p-3.5 text-sm font-semibold text-[var(--color-ok)]">
           {sucesso}
         </div>
       ) : null}
 
       {carregando ? (
-        <div className="space-y-4">
-          <div className="h-36 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
-        </div>
+        <div className="h-72 animate-pulse rounded-[6px] bg-[var(--color-paper-2)]" />
       ) : pelada ? (
-        <div className="space-y-5">
-          {/* Card Principal da Quadra e Vagas (Tela 3) */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-4">
+          {/* Painel Unificado da Partida e Navegação de Ações */}
+          <section className="sheet overflow-hidden">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-rule)] p-5">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <StatusBadge tone="blue">{pelada.grupo.esporte.nome}</StatusBadge>
                   <StatusBadge
                     tone={
                       pelada.status === "ABERTA"
-                        ? "emerald"
+                        ? "ok"
                         : pelada.status === "CONCLUIDA"
-                          ? "slate"
-                          : "amber"
+                          ? "outline"
+                          : "yellow"
                     }
                   >
                     {pelada.status}
                   </StatusBadge>
+                  {minhaInscricao ? (
+                    <StatusBadge tone="ok">
+                      Inscrito
+                      {minhaInscricao.posicao ? ` (${minhaInscricao.posicao.sigla})` : ""}
+                    </StatusBadge>
+                  ) : minhaEspera ? (
+                    <StatusBadge tone="yellow">Na fila #{minhaEspera.ordemFifo}</StatusBadge>
+                  ) : null}
                 </div>
-                <h2 className="pt-1 font-display text-lg font-bold text-slate-900">
-                  {pelada.quadra.nome} — {pelada.quadra.cidade}
+
+                <h2 className="font-display text-2xl font-extrabold uppercase text-[var(--color-ink)]">
+                  {pelada.quadra.nome}, {pelada.quadra.cidade}
                 </h2>
-                <p className="flex items-center gap-1.5 text-xs text-slate-600">
-                  <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <p className="flex items-center gap-1.5 text-xs text-[var(--color-muted)]">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--color-accent-blue)]" aria-hidden="true" />
                   <span>{pelada.quadra.endereco}</span>
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-slate-600">
-                  <CalendarDays className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <p className="flex items-center gap-1.5 text-xs text-[var(--color-ink-2)]">
+                  <CalendarDays className="h-3.5 w-3.5 text-[var(--color-accent-blue)]" aria-hidden="true" />
                   <span className="font-mono-num">
-                    {new Date(pelada.dataHora).toLocaleString("pt-BR")} • Organizador:{" "}
-                    {pelada.admin.nome}
+                    {new Date(pelada.dataHora).toLocaleString("pt-BR")} | Organização: {pelada.admin.nome}
                   </span>
                 </p>
               </div>
 
-              <div className="text-right">
-                <p className="font-mono-num text-lg font-bold text-slate-900">
+              <div className="rounded-[4px] border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-2.5 text-right">
+                <p className="font-figure text-3xl font-extrabold text-[var(--color-ink)]">
                   {pelada.inscricoes.length} / {pelada.limiteMaximo}
                 </p>
-                <p className="text-xs text-slate-500">vagas preenchidas</p>
-                {minhaInscricao ? (
-                  <div className="mt-2">
-                    <StatusBadge tone="emerald">
-                      VOCÊ ESTÁ INSCRITO
-                      {minhaInscricao.posicao ? ` (${minhaInscricao.posicao.nome.toUpperCase()})` : ""}
-                    </StatusBadge>
-                  </div>
-                ) : minhaEspera ? (
-                  <div className="mt-2">
-                    <StatusBadge tone="amber">NA FILA #{minhaEspera.ordemFifo}</StatusBadge>
-                  </div>
-                ) : null}
+                <p className="text-xs font-medium text-[var(--color-muted)]">vagas preenchidas</p>
               </div>
             </div>
 
-            {/* Navegação rápida para Rateio Pix, Chamada/Sorteio e Avaliação/MVP */}
-            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            <div className="grid divide-y divide-[var(--color-rule)] bg-[var(--color-paper)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <Link
                 href={`/peladas/${pelada.id}/rateio`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-blue)] hover:text-white"
               >
                 <Wallet className="h-4 w-4" aria-hidden="true" />
                 <span>Rateio Pix da Quadra</span>
               </Link>
               <Link
                 href={`/peladas/${pelada.id}/chamada`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700"
+                className="flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-blue)] hover:text-white"
               >
                 <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Chamada &amp; Sorteio</span>
               </Link>
               <Link
                 href={`/peladas/${pelada.id}/avaliacao`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-3 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+                className="flex min-h-12 items-center justify-center gap-2 bg-[var(--color-accent-yellow)] px-4 text-xs font-bold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-accent-yellow-deep)]"
               >
                 <Star className="h-4 w-4" aria-hidden="true" />
                 <span>Avaliação &amp; MVP</span>
@@ -329,12 +320,12 @@ export default function PeladaDetalhesPage({
             </div>
           </section>
 
-          {/* Seletor Dinâmico de Posição (RN04) */}
+          {/* Seletor de Posição e Inscrição */}
           {pelada.status === "ABERTA" && !minhaInscricao && !minhaEspera ? (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h3 className="font-display text-base font-bold text-slate-900">
+            <section className="sheet p-5">
+              <h3 className="font-display text-lg font-bold uppercase text-[var(--color-ink)]">
                 {pelada.grupo.esporte.usaPosicoes
-                  ? `Posição no ${pelada.grupo.esporte.nome} (Dinâmica)`
+                  ? `Escolha sua posição (${pelada.grupo.esporte.nome})`
                   : `Inscrição em ${pelada.grupo.esporte.nome}`}
               </h3>
 
@@ -347,10 +338,10 @@ export default function PeladaDetalhesPage({
                       return (
                         <label
                           key={pos.id}
-                          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-xs font-semibold transition ${
+                          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[4px] border px-3.5 text-xs font-bold transition-colors ${
                             selecionada
-                              ? "bg-emerald-600 text-white shadow-xs"
-                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                              ? "border-[var(--color-accent-blue-deep)] bg-[var(--color-accent-blue)] text-white"
+                              : "border-[var(--color-rule)] bg-white text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]"
                           }`}
                         >
                           <input
@@ -370,8 +361,8 @@ export default function PeladaDetalhesPage({
                   </div>
                 </fieldset>
               ) : (
-                <p className="mt-1 text-xs text-slate-600">
-                  Este esporte não exige escolha prévia de posição fixa.
+                <p className="mt-1 text-xs text-[var(--color-muted)]">
+                  Este esporte não exige posição fixa na inscrição.
                 </p>
               )}
 
@@ -381,10 +372,10 @@ export default function PeladaDetalhesPage({
                     type="button"
                     disabled={acaoEmCurso}
                     onClick={() => void handleInscrever()}
-                    className={`min-h-12 w-full rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60 ${
+                    className={`btn-sport w-full px-4 text-sm ${
                       pelada.inscricoes.length >= pelada.limiteMaximo
-                        ? "bg-amber-500 text-slate-950 hover:bg-amber-400"
-                        : "bg-emerald-600 text-white hover:bg-emerald-700"
+                        ? "btn-mikasa-yellow font-bold"
+                        : "btn-mikasa-blue"
                     }`}
                   >
                     {acaoEmCurso
@@ -394,10 +385,7 @@ export default function PeladaDetalhesPage({
                         : "Confirmar Minha Vaga"}
                   </button>
                 ) : (
-                  <Link
-                    href="/login"
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-                  >
+                  <Link href="/login" className="btn-sport btn-mikasa-blue w-full px-4 text-sm">
                     Faça login para se inscrever
                   </Link>
                 )}
@@ -405,37 +393,69 @@ export default function PeladaDetalhesPage({
             </section>
           ) : null}
 
-          {/* Lista de Inscritos e Fila de Espera FIFO */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                <Users className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+          {/* Lista Conectada de Inscritos e Fila FIFO */}
+          <section className="sheet overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3">
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+                <Users className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
                 <span>
-                  Inscritos ({pelada.inscricoes.length}/{pelada.limiteMaximo}) e Lista de Espera (
-                  {pelada.listaEspera.length})
+                  Inscritos ({pelada.inscricoes.length}/{pelada.limiteMaximo}) e Lista de Espera ({pelada.listaEspera.length})
                 </span>
               </h3>
+
+              <div className="flex flex-wrap gap-2">
+                {isOrganizador ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLinkGerado(null);
+                      setModalConvite(true);
+                    }}
+                    className="btn-sport btn-mikasa-blue min-h-9 px-3 text-xs"
+                  >
+                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Link de Convite</span>
+                  </button>
+                ) : null}
+
+                {(minhaInscricao || minhaEspera) && pelada.status === "ABERTA" ? (
+                  <button
+                    type="button"
+                    disabled={acaoEmCurso}
+                    onClick={() => void handleDesinscrever()}
+                    className="btn-sport min-h-9 border border-[var(--color-danger)] bg-[var(--color-danger-tint)] px-3 text-xs text-[var(--color-danger)] hover:bg-[var(--color-danger)] hover:text-white"
+                  >
+                    <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{minhaEspera ? "Sair da Fila" : "Desinscrever (>= 48h)"}</span>
+                  </button>
+                ) : null}
+              </div>
             </div>
 
             {pelada.inscricoes.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">Nenhum atleta inscrito ainda.</p>
+              <p className="p-5 text-sm text-[var(--color-muted)]">Nenhum atleta inscrito ainda.</p>
             ) : (
-              <ol className="mt-3 divide-y divide-slate-100">
+              <ol className="divide-y divide-[var(--color-rule)]">
                 {pelada.inscricoes.map((ins, index) => (
-                  <li key={ins.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <li
+                    key={ins.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--color-paper)]"
+                  >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        <span className="font-mono-num mr-1.5 text-slate-400">{index + 1}.</span>
+                      <p className="truncate text-sm font-bold text-[var(--color-ink)]">
+                        <span className="font-mono-num mr-2 text-[var(--color-muted)]">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
                         {ins.nome}
                       </p>
-                      <p className="text-xs text-slate-500">
-                        {ins.posicao ? `${ins.posicao.nome} (${ins.posicao.sigla})` : "Livre"}
+                      <p className="text-xs text-[var(--color-muted)]">
+                        {ins.posicao ? `${ins.posicao.nome} (${ins.posicao.sigla})` : "Posição livre"}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-num text-xs font-bold text-emerald-700">
-                        Média {ins.mediaHistorica.toFixed(1).replace(".", ",")}
+                      <span className="font-mono-num rounded-[4px] bg-[var(--color-paper-2)] px-2 py-0.5 text-xs font-bold text-[var(--color-ink)]">
+                        Média {ins.mediaHistorica.toFixed(2).replace(".", ",")}
                       </span>
                       {isOrganizador && pelada.status === "ABERTA" ? (
                         <button
@@ -444,7 +464,7 @@ export default function PeladaDetalhesPage({
                           onClick={() => void handleDesinscrever(ins.usuarioId)}
                           title="Remover atleta e promover próximo da fila"
                           aria-label={`Remover ${ins.nome}`}
-                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-[4px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] text-[var(--color-danger)] hover:bg-[var(--color-danger)] hover:text-white"
                         >
                           <UserMinus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -456,57 +476,26 @@ export default function PeladaDetalhesPage({
             )}
 
             {pelada.listaEspera.length > 0 ? (
-              <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
-                  Fila de Espera (Ordem FIFO)
-                </p>
-                <ul className="space-y-1.5">
+              <div className="border-t-2 border-[var(--color-rule-2)] bg-[var(--color-accent-yellow-tint)]">
+                <div className="border-b border-[var(--color-rule)] px-4 py-2 text-xs font-bold text-[var(--color-ink)]">
+                  Lista de espera (ordem FIFO)
+                </div>
+                <ul className="divide-y divide-[var(--color-rule)]">
                   {pelada.listaEspera.map((esp) => (
                     <li
                       key={esp.id}
-                      className="flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2.5 text-xs ring-1 ring-amber-200"
+                      className="flex items-center justify-between px-4 py-2.5 text-xs"
                     >
-                      <span className="font-semibold text-amber-950">
+                      <span className="font-semibold text-[var(--color-ink)]">
                         Fila #{esp.ordemFifo}: {esp.nome}
-                        {esp.posicao ? ` • ${esp.posicao.nome}` : ""}
+                        {esp.posicao ? ` (${esp.posicao.nome})` : ""}
                       </span>
-                      <span className="font-semibold text-amber-700">Aguardando</span>
+                      <StatusBadge tone="yellow">Aguardando</StatusBadge>
                     </li>
                   ))}
                 </ul>
               </div>
             ) : null}
-
-            {/* Ações de Convite e Desinscrição */}
-            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {isOrganizador ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLinkGerado(null);
-                    setModalConvite(true);
-                  }}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                  <Link2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Gerar Link de Convite</span>
-                </button>
-              ) : null}
-
-              {(minhaInscricao || minhaEspera) && pelada.status === "ABERTA" ? (
-                <button
-                  type="button"
-                  disabled={acaoEmCurso}
-                  onClick={() => void handleDesinscrever()}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
-                >
-                  <UserMinus className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {minhaEspera ? "Sair da Fila de Espera" : "Desinscrever (>= 48h)"}
-                  </span>
-                </button>
-              ) : null}
-            </div>
           </section>
         </div>
       ) : null}
@@ -520,7 +509,7 @@ export default function PeladaDetalhesPage({
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="conv-horas" className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="conv-horas" className="block text-sm font-semibold text-[var(--color-ink)]">
                 Validade (horas)
               </label>
               <input
@@ -530,11 +519,11 @@ export default function PeladaDetalhesPage({
                 max="720"
                 value={horasValidade}
                 onChange={(e) => setHorasValidade(e.target.value)}
-                className="font-mono-num mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base"
+                className="input-sport font-mono-num mt-1 w-full px-3"
               />
             </div>
             <div>
-              <label htmlFor="conv-limite" className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="conv-limite" className="block text-sm font-semibold text-[var(--color-ink)]">
                 Limite de usos
               </label>
               <input
@@ -544,17 +533,17 @@ export default function PeladaDetalhesPage({
                 disabled={usoUnico}
                 value={usoUnico ? "1" : limiteUsos}
                 onChange={(e) => setLimiteUsos(e.target.value)}
-                className="font-mono-num mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base disabled:bg-slate-100"
+                className="input-sport font-mono-num mt-1 w-full px-3 disabled:bg-[var(--color-paper-2)]"
               />
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
+          <label className="flex items-center gap-2 text-sm font-medium text-[var(--color-ink)]">
             <input
               type="checkbox"
               checked={usoUnico}
               onChange={(e) => setUsoUnico(e.target.checked)}
-              className="h-4 w-4 accent-blue-600"
+              className="h-4 w-4 accent-[var(--color-accent-blue)]"
             />
             Uso único (expira após 1 inscrição)
           </label>
@@ -562,18 +551,18 @@ export default function PeladaDetalhesPage({
           <button
             type="button"
             onClick={() => void handleGerarConvite()}
-            className="min-h-12 w-full rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700"
+            className="btn-sport btn-mikasa-blue w-full"
           >
             Gerar Link Agora
           </button>
 
           {linkGerado ? (
-            <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
-              <p className="break-all font-mono-num text-xs text-emerald-950">{linkGerado}</p>
+            <div className="space-y-2 rounded-[6px] border border-[var(--color-accent-blue)] bg-[var(--color-accent-blue-tint)] p-3.5">
+              <p className="font-mono-num break-all text-xs text-[var(--color-ink)]">{linkGerado}</p>
               <button
                 type="button"
                 onClick={() => void copiarLink()}
-                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="btn-sport btn-mikasa-ink min-h-10 w-full text-xs"
               >
                 {copiado ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 <span>{copiado ? "Link Copiado!" : "Copiar Link"}</span>

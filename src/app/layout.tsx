@@ -1,36 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Albert_Sans, JetBrains_Mono, Saira_Condensed } from "next/font/google";
 import { AuthProvider } from "@/components/AuthProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const sairaCondensed = Saira_Condensed({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["700", "800"],
 });
 
-const inter = Inter({
-  variable: "--font-sans",
+const albertSans = Albert_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+  variable: "--font-outlier",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Sistema de Peladas | Gestão Esportiva & Pix",
+  title: "Peladas IFES | Liga Esportiva & Rateio Pix",
   description:
-    "Organize peladas de vôlei, futebol society e basquete com fila de espera FIFO, sorteio equilibrado por posição, avaliação pós-jogo, MVP e rateio Pix.",
+    "Gestão de peladas de vôlei, futebol society e basquete com fila FIFO, sorteio equilibrado por posição, avaliação pós-jogo, MVP e rateio Pix.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F172A",
+  themeColor: "#0A1833",
 };
 
 export default function RootLayout({
@@ -41,9 +41,9 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${sairaCondensed.variable} ${albertSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-dvh bg-[#F4F6F9] font-sans text-slate-900 antialiased selection:bg-emerald-500/20 selection:text-emerald-950">
+      <body className="min-h-dvh bg-[var(--color-paper)] font-sans text-[var(--color-ink)] antialiased">
         <a href="#conteudo-principal" className="skip-link">
           Pular para o conteúdo principal
         </a>

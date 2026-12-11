@@ -97,10 +97,7 @@ export default function PerfilLgpdPage() {
   if (loading) {
     return (
       <AppShell title="Meu Perfil & LGPD" subtitle="Carregando dados da conta...">
-        <div className="space-y-4">
-          <div className="h-24 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />
-        </div>
+        <div className="h-64 animate-pulse rounded-[6px] bg-[var(--color-paper-2)]" />
       </AppShell>
     );
   }
@@ -108,18 +105,15 @@ export default function PerfilLgpdPage() {
   if (!user) {
     return (
       <AppShell title="Meu Perfil & LGPD" subtitle="Dados pessoais, penalidades e privacidade">
-        <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
-          <ShieldCheck className="mx-auto h-10 w-10 text-emerald-600" aria-hidden="true" />
-          <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+        <div className="sheet mx-auto max-w-md p-6 text-center">
+          <ShieldCheck className="mx-auto h-10 w-10 text-[var(--color-accent-blue)]" aria-hidden="true" />
+          <h2 className="mt-3 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
             Faça login para acessar seu perfil
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[var(--color-muted)]">
             Consulte suas faltas no semestre, exporte dados LGPD ou atualize sua chave Pix.
           </p>
-          <Link
-            href="/login"
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-          >
+          <Link href="/login" className="btn-sport btn-mikasa-blue mt-5 w-full">
             <LogIn className="h-4 w-4" aria-hidden="true" />
             <span>Ir para Login / Cadastro</span>
           </Link>
@@ -131,76 +125,84 @@ export default function PerfilLgpdPage() {
   return (
     <AppShell
       title="Meu Perfil & LGPD"
-      subtitle={`${user.nome} • ${user.email}`}
+      subtitle={`${user.nome} (${user.email})`}
       headerAction={
         <button
           type="button"
           onClick={() => void handleSair()}
           aria-label="Sair da plataforma"
-          className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Sair</span>
         </button>
       }
     >
-      <div className="space-y-5">
-        {/* Card de Status no Semestre (RN03) */}
+      <div className="space-y-4">
+        {/* Faixa de Elegibilidade Semestral */}
         <section
-          className={`rounded-2xl border p-4 shadow-xs ${
-            user.penalizado
-              ? "border-rose-200 bg-rose-50"
-              : "border-emerald-200 bg-emerald-50"
+          className={`sheet grid divide-y divide-[var(--color-rule)] sm:grid-cols-4 sm:divide-x sm:divide-y-0 ${
+            user.penalizado ? "border-l-4 border-l-[var(--color-danger)]" : "border-l-4 border-l-[var(--color-accent-blue)]"
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                {user.penalizado ? (
-                  <ShieldAlert className="h-5 w-5 text-rose-600" aria-hidden="true" />
-                ) : (
-                  <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
-                )}
-                <h2 className="font-display text-base font-bold text-slate-900">
-                  {user.penalizado
-                    ? "Status no Semestre: PENALIZADO (Inscrições Bloqueadas)"
-                    : "Status no Semestre: APTO A JOGAR"}
-                </h2>
-              </div>
-              <p className="font-mono-num text-xs text-slate-700">
-                Faltas acumuladas: {user.faltasSemestre} / 2 • Média geral:{" "}
-                {user.mediaGeral ? user.mediaGeral.toFixed(1) : "Sem avaliações"} • Papel:{" "}
-                {user.papel}
-              </p>
+          <div className="p-4 sm:col-span-2">
+            <div className="flex items-center gap-2">
+              {user.penalizado ? (
+                <ShieldAlert className="h-5 w-5 text-[var(--color-danger)]" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="h-5 w-5 text-[var(--color-ok)]" aria-hidden="true" />
+              )}
+              <h2 className="font-display text-xl font-extrabold uppercase text-[var(--color-ink)]">
+                {user.penalizado ? "Penalizado (Bloqueado)" : "Apto a jogar"}
+              </h2>
             </div>
-            <StatusBadge tone={user.penalizado ? "rose" : "emerald"}>
-              {user.penalizado ? "BLOQUEADO (RN03)" : "REGULAR"}
-            </StatusBadge>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">
+              Regra semestral RN03: limite de 2 faltas acumuladas
+            </p>
+          </div>
+
+          <div className="p-4">
+            <p className="text-xs font-medium text-[var(--color-muted)]">Faltas no semestre</p>
+            <p className="font-figure mt-1 text-3xl font-extrabold text-[var(--color-ink)]">
+              {user.faltasSemestre} / 2
+            </p>
+          </div>
+
+          <div className="p-4">
+            <p className="text-xs font-medium text-[var(--color-muted)]">Média geral</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <p className="font-figure text-3xl font-extrabold text-[var(--color-accent-blue)]">
+                {user.mediaGeral ? user.mediaGeral.toFixed(2).replace(".", ",") : "—"}
+              </p>
+              <StatusBadge tone={user.papel === "ADMIN" ? "yellow" : "blue"}>
+                {user.papel}
+              </StatusBadge>
+            </div>
           </div>
         </section>
 
         {erro ? (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-900">
+          <div role="alert" className="rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm font-medium text-[var(--color-danger)]">
             {erro}
           </div>
         ) : null}
 
         {sucesso ? (
-          <div role="status" aria-live="polite" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">
+          <div role="status" aria-live="polite" className="rounded-[6px] border border-[var(--color-ok)] bg-white p-3.5 text-sm font-semibold text-[var(--color-ok)]">
             {sucesso}
           </div>
         ) : null}
 
-        <div className="grid gap-5 lg:grid-cols-3">
-          <form
-            onSubmit={handleSalvar}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2"
-          >
-            <h2 className="font-display text-lg font-bold text-slate-900">Dados Cadastrais</h2>
+        {/* Planilha Bipartida: Dados Cadastrais + Privacidade LGPD */}
+        <div className="sheet grid divide-y divide-[var(--color-rule)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          <form onSubmit={handleSalvar} className="space-y-4 p-5 lg:col-span-2">
+            <h2 className="border-b border-[var(--color-rule)] pb-2 font-display text-lg font-bold uppercase text-[var(--color-ink)]">
+              Dados Cadastrais
+            </h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label htmlFor="perf-nome" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="perf-nome" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Nome completo
                 </label>
                 <input
@@ -211,12 +213,12 @@ export default function PerfilLgpdPage() {
                   autoComplete="name"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3.5 text-base"
+                  className="input-sport mt-1.5 w-full px-3.5"
                 />
               </div>
 
               <div>
-                <label htmlFor="perf-idade" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="perf-idade" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Idade
                 </label>
                 <input
@@ -226,12 +228,12 @@ export default function PerfilLgpdPage() {
                   required
                   value={idade}
                   onChange={(e) => setIdade(e.target.value.replace(/\D/g, ""))}
-                  className="font-mono-num mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3.5 text-base"
+                  className="input-sport font-mono-num mt-1.5 w-full px-3.5"
                 />
               </div>
 
               <div>
-                <label htmlFor="perf-cidade" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="perf-cidade" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Cidade
                 </label>
                 <input
@@ -240,12 +242,12 @@ export default function PerfilLgpdPage() {
                   required
                   value={cidade}
                   onChange={(e) => setCidade(e.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3.5 text-base"
+                  className="input-sport mt-1.5 w-full px-3.5"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="perf-endereco" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="perf-endereco" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Endereço
                 </label>
                 <input
@@ -255,12 +257,12 @@ export default function PerfilLgpdPage() {
                   autoComplete="street-address"
                   value={endereco}
                   onChange={(e) => setEndereco(e.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3.5 text-base"
+                  className="input-sport mt-1.5 w-full px-3.5"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="perf-pix" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="perf-pix" className="block text-sm font-semibold text-[var(--color-ink)]">
                   Chave Pix padrão (para organizadores)
                 </label>
                 <input
@@ -269,7 +271,7 @@ export default function PerfilLgpdPage() {
                   value={chavePixPadrao}
                   onChange={(e) => setChavePixPadrao(e.target.value)}
                   placeholder="E-mail, telefone, CPF ou chave aleatória"
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 px-3.5 text-base"
+                  className="input-sport mt-1.5 w-full px-3.5"
                 />
               </div>
             </div>
@@ -277,37 +279,36 @@ export default function PerfilLgpdPage() {
             <button
               type="submit"
               disabled={salvando}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60 sm:w-auto sm:px-6"
+              className="btn-sport btn-mikasa-blue w-full sm:w-auto sm:px-6"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               <span>{salvando ? "Salvando..." : "Salvar Alterações"}</span>
             </button>
           </form>
 
-          {/* Painel LGPD */}
-          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">
+          <section className="space-y-3 bg-[var(--color-paper-2)] p-5">
+            <div className="border-b border-[var(--color-rule)] pb-2">
+              <h2 className="font-display text-lg font-bold uppercase text-[var(--color-ink)]">
                 Privacidade &amp; LGPD
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Em conformidade com o RNF06, você pode exportar todo o seu histórico em JSON ou solicitar a anonimização irreversível dos seus dados pessoais.
+              <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">
+                Conforme RNF06, exporte seu histórico em JSON ou solicite anonimização irreversível dos dados pessoais.
               </p>
             </div>
 
             <a
               href="/api/usuarios/me/exportar"
               download
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-100"
+              className="btn-sport btn-mikasa-outline w-full px-4 text-sm"
             >
-              <Download className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              <Download className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
               <span>Exportar Meus Dados (JSON)</span>
             </a>
 
             <button
               type="button"
               onClick={() => setModalExcluir(true)}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="btn-sport w-full border border-[var(--color-danger)] bg-[var(--color-danger-tint)] px-4 text-sm text-[var(--color-danger)] hover:bg-[var(--color-danger)] hover:text-white"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>Excluir / Anonimizar Conta</span>
@@ -316,7 +317,7 @@ export default function PerfilLgpdPage() {
             <button
               type="button"
               onClick={() => void handleSair()}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
+              className="btn-sport btn-mikasa-ink w-full px-4 text-sm"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>Encerrar Sessão</span>
@@ -332,8 +333,8 @@ export default function PerfilLgpdPage() {
         description="Esta ação não pode ser desfeita."
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl bg-rose-50 p-3.5 text-sm text-rose-900">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm text-[var(--color-ink)]">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
             <p className="text-xs leading-relaxed">
               Seu nome, e-mail, endereço e chave Pix serão sobrescritos por dados anonimizados e sua senha será invalidada, preservando apenas o histórico agregado das partidas (RNF06).
             </p>
@@ -342,7 +343,7 @@ export default function PerfilLgpdPage() {
             <button
               type="button"
               onClick={() => setModalExcluir(false)}
-              className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="btn-sport btn-mikasa-outline px-4 text-sm"
             >
               Cancelar
             </button>
@@ -350,7 +351,7 @@ export default function PerfilLgpdPage() {
               type="button"
               disabled={excluindo}
               onClick={() => void handleAnonimizarConta()}
-              className="min-h-11 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              className="btn-sport bg-[var(--color-danger)] px-4 text-sm text-white hover:opacity-90"
             >
               {excluindo ? "Anonimizando..." : "Confirmar Anonimização"}
             </button>

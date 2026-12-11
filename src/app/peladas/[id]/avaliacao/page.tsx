@@ -180,10 +180,10 @@ export default function AvaliacaoMvpPage({
 
   return (
     <AppShell title="Avaliação & MVP" subtitle={grupoNome}>
-      <div className="mb-4">
+      <div className="mb-3">
         <Link
           href={`/peladas/${id}`}
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-[var(--color-accent-blue)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Voltar para a Pelada</span>
@@ -191,80 +191,71 @@ export default function AvaliacaoMvpPage({
       </div>
 
       {erro ? (
-        <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-900">
+        <div role="alert" className="mb-4 rounded-[6px] border border-[var(--color-danger)] bg-[var(--color-danger-tint)] p-3.5 text-sm font-medium text-[var(--color-danger)]">
           {erro}
         </div>
       ) : null}
 
       {sucesso ? (
-        <div role="status" aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-900">
+        <div role="status" aria-live="polite" className="mb-4 rounded-[6px] border border-[var(--color-ok)] bg-white p-3.5 text-sm font-semibold text-[var(--color-ok)]">
           {sucesso}
         </div>
       ) : null}
 
       {carregando ? (
-        <div className="space-y-4">
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />
-          <div className="h-56 animate-pulse rounded-2xl bg-slate-200" />
-        </div>
+        <div className="h-64 animate-pulse rounded-[6px] bg-[var(--color-paper-2)]" />
       ) : statusPelada !== "CONCLUIDA" ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center shadow-xs">
-          <Lock className="mx-auto h-9 w-9 text-amber-600" aria-hidden="true" />
-          <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+        <div className="sheet border-l-4 border-l-[var(--color-accent-yellow-deep)] p-6 text-center">
+          <Lock className="mx-auto h-9 w-9 text-[var(--color-ink)]" aria-hidden="true" />
+          <h2 className="mt-3 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
             Avaliações ainda bloqueadas
           </h2>
-          <p className="mt-1 text-sm text-slate-700">
+          <p className="mt-1 text-sm text-[var(--color-muted)]">
             O organizador precisa confirmar a chamada e finalizar a partida para liberar as notas (1–5) e a votação MVP.
           </p>
-          <Link
-            href={`/peladas/${id}/chamada`}
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
-          >
+          <Link href={`/peladas/${id}/chamada`} className="btn-sport btn-mikasa-blue mt-4 px-5 text-sm">
             Ir para Chamada e Sorteio
           </Link>
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Card Avaliação Pós-Jogo (Tela 6) */}
-          <form
-            onSubmit={handleSalvarAvaliacao}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-          >
-            <div className="flex items-center justify-between gap-2">
+        <div className="sheet grid divide-y divide-[var(--color-rule)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          {/* Coluna 1: Avaliação Pós-Jogo */}
+          <form onSubmit={handleSalvarAvaliacao} className="p-5">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--color-rule)] pb-3">
               <div>
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                  <Star className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
+                  <Star className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
                   <span>Avaliar Atleta Presente</span>
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Critérios (notas inteiras de 1 a 5 • Média ponderada)
+                <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                  Notas inteiras de 1 a 5 com cálculo de média ponderada
                 </p>
               </div>
-              <StatusBadge tone="emerald">RN15</StatusBadge>
+              <StatusBadge tone="blue">RN15</StatusBadge>
             </div>
 
             {!user ? (
-              <p className="mt-4 text-sm text-slate-600">
-                <Link href="/login" className="font-semibold text-emerald-700 underline">
+              <p className="mt-4 text-sm text-[var(--color-muted)]">
+                <Link href="/login" className="font-bold text-[var(--color-accent-blue)] underline">
                   Faça login
                 </Link>{" "}
                 para avaliar seus colegas de quadra.
               </p>
             ) : outrosPresentes.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-600">
+              <p className="mt-4 text-sm text-[var(--color-muted)]">
                 Não há outros atletas presentes disponíveis para avaliação.
               </p>
             ) : (
               <div className="mt-4 space-y-4">
                 <div>
-                  <label htmlFor="av-atleta" className="block text-sm font-semibold text-slate-800">
+                  <label htmlFor="av-atleta" className="block text-sm font-semibold text-[var(--color-ink)]">
                     Selecionar atleta
                   </label>
                   <select
                     id="av-atleta"
                     value={avaliadoId}
                     onChange={(e) => setAvaliadoId(e.target.value)}
-                    className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-medium"
+                    className="input-sport mt-1.5 w-full px-3 font-medium"
                   >
                     {outrosPresentes.map((p) => (
                       <option key={p.usuarioId} value={p.usuarioId}>
@@ -275,24 +266,24 @@ export default function AvaliacaoMvpPage({
                   </select>
                 </div>
 
-                <div className="space-y-3">
+                <div className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]">
                   {criterios.map((crit) => (
                     <div
                       key={crit.label}
-                      className="flex flex-wrap items-center justify-between gap-2"
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5"
                     >
-                      <span className="text-sm font-medium text-slate-700">{crit.label}</span>
-                      <div className="flex gap-1.5" role="group" aria-label={crit.label}>
+                      <span className="text-sm font-semibold text-[var(--color-ink)]">{crit.label}</span>
+                      <div className="flex gap-1" role="group" aria-label={crit.label}>
                         {[1, 2, 3, 4, 5].map((nota) => (
                           <button
                             key={nota}
                             type="button"
                             onClick={() => crit.setter(nota)}
                             aria-pressed={crit.value === nota}
-                            className={`font-mono-num min-h-11 min-w-11 rounded-xl text-sm font-bold transition ${
+                            className={`font-mono-num min-h-10 min-w-10 rounded-[4px] border text-sm font-bold transition-colors ${
                               crit.value === nota
-                                ? "bg-emerald-600 text-white shadow-xs"
-                                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                ? "border-[var(--color-accent-blue-deep)] bg-[var(--color-accent-blue)] text-white"
+                                : "border-[var(--color-rule)] bg-white text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]"
                             }`}
                           >
                             {nota}
@@ -306,7 +297,7 @@ export default function AvaliacaoMvpPage({
                 <button
                   type="submit"
                   disabled={enviando}
-                  className="font-mono-num min-h-12 w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  className="btn-sport btn-mikasa-blue font-mono-num w-full px-4 text-sm"
                 >
                   {enviando
                     ? "Salvando..."
@@ -316,41 +307,40 @@ export default function AvaliacaoMvpPage({
             )}
           </form>
 
-          {/* Destaque Votação MVP (Tela 6) */}
-          <form
-            onSubmit={handleConfirmarMVP}
-            className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 shadow-xs"
-          >
-            <div className="flex items-start justify-between gap-2">
+          {/* Coluna 2: Votação MVP (Amarelo Mikasa) */}
+          <form onSubmit={handleConfirmarMVP} className="bg-[var(--color-accent-yellow-tint)] p-5">
+            <div className="flex items-start justify-between gap-2 border-b border-[var(--color-rule)] pb-3">
               <div>
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-amber-950">
-                  <Trophy className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                  <span>DESTAQUE: Votação MVP da Pelada</span>
+                <h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase text-[var(--color-ink)]">
+                  <Trophy className="h-4 w-4 text-[var(--color-accent-blue)]" aria-hidden="true" />
+                  <span>Votação MVP da Pelada</span>
                 </h2>
-                <p className="mt-0.5 text-xs text-amber-900">
-                  1 voto por presente • Autovoto bloqueado (RN17) • Total de votos: {totalVotosMvp}
+                <p className="mt-0.5 text-xs text-[var(--color-ink-2)]">
+                  1 voto por presente, autovoto bloqueado (RN17) — Total: {totalVotosMvp} voto(s)
                 </p>
               </div>
               {meuVotoId ? (
-                <StatusBadge tone="emerald" icon={<Award className="h-3 w-3" aria-hidden="true" />}>
-                  Voto computado
+                <StatusBadge tone="ok" icon={<Award className="h-3 w-3" aria-hidden="true" />}>
+                  Computado
                 </StatusBadge>
-              ) : null}
+              ) : (
+                <StatusBadge tone="yellow">Destaque</StatusBadge>
+              )}
             </div>
 
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-white rounded-[4px]">
               {candidatosMvp.map((cand) => {
                 const isSelf = user?.id === cand.usuarioId;
                 const selecionado = mvpSelecionado === cand.usuarioId;
                 return (
                   <label
                     key={cand.usuarioId}
-                    className={`block rounded-xl border bg-white p-3 transition ${
+                    className={`block p-3 transition-colors ${
                       isSelf
-                        ? "cursor-not-allowed border-slate-200 opacity-65"
+                        ? "cursor-not-allowed bg-[var(--color-paper)] opacity-60"
                         : selecionado
-                          ? "cursor-pointer border-amber-500 ring-1 ring-amber-400"
-                          : "cursor-pointer border-slate-200 hover:border-amber-300"
+                          ? "cursor-pointer bg-[var(--color-accent-blue-tint)]"
+                          : "cursor-pointer hover:bg-[var(--color-paper)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -361,20 +351,20 @@ export default function AvaliacaoMvpPage({
                           disabled={isSelf || Boolean(meuVotoId)}
                           checked={selecionado}
                           onChange={() => setMvpSelecionado(cand.usuarioId)}
-                          className="h-4 w-4 accent-amber-600"
+                          className="h-4 w-4 accent-[var(--color-accent-blue)]"
                         />
-                        <span className="text-sm font-semibold text-slate-900">
+                        <span className="text-sm font-bold text-[var(--color-ink)]">
                           {cand.nome} ({cand.posicao})
                           {isSelf ? " — Você" : ""}
                         </span>
                       </div>
-                      <span className="font-mono-num text-xs font-bold text-amber-800">
-                        {cand.votos} {cand.votos === 1 ? "voto" : "votos"} • {cand.percentual}%
+                      <span className="font-mono-num text-xs font-bold text-[var(--color-ink)]">
+                        {cand.votos} voto(s) ({cand.percentual}%)
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--color-paper-2)]">
                       <div
-                        className="h-full rounded-full bg-amber-500 transition-all"
+                        className="h-full bg-[var(--color-accent-blue)]"
                         style={{ width: `${cand.percentual}%` }}
                       />
                     </div>
@@ -387,7 +377,7 @@ export default function AvaliacaoMvpPage({
               <button
                 type="submit"
                 disabled={enviando || !mvpSelecionado}
-                className="mt-4 min-h-12 w-full rounded-xl bg-amber-500 px-4 text-sm font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
+                className="btn-sport btn-mikasa-yellow mt-4 w-full px-4 text-sm font-bold"
               >
                 Confirmar Voto de MVP
               </button>

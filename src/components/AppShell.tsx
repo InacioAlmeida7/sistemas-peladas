@@ -34,15 +34,30 @@ interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Peladas", icon: CalendarDays, match: (p: string) => p === "/" || p.startsWith("/peladas") },
-  { href: "/grupos", label: "Grupos", icon: Users, match: (p: string) => p.startsWith("/grupos") },
+  {
+    href: "/",
+    label: "Peladas",
+    icon: CalendarDays,
+    match: (p: string) => p === "/" || p.startsWith("/peladas"),
+  },
+  {
+    href: "/grupos",
+    label: "Grupos",
+    icon: Users,
+    match: (p: string) => p.startsWith("/grupos"),
+  },
   {
     href: "/ranking",
     label: "Ranking",
     icon: Trophy,
     match: (p: string) => p.startsWith("/ranking") || p.startsWith("/atletas"),
   },
-  { href: "/perfil", label: "Perfil", icon: UserRound, match: (p: string) => p.startsWith("/perfil") },
+  {
+    href: "/perfil",
+    label: "Perfil",
+    icon: UserRound,
+    match: (p: string) => p.startsWith("/perfil"),
+  },
 ];
 
 export function AppShell({ title, subtitle, headerAction, children }: AppShellProps) {
@@ -66,7 +81,7 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
         setNaoLidas(data.naoLidas ?? 0);
       }
     } catch {
-      // Silencioso durante bootstrap ou offline
+      // Silencioso offline
     }
   }, [user]);
 
@@ -89,35 +104,31 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F4F6F9]">
-      {/* Header esportivo Slate profundo com padrão sutil de linhas de quadra */}
-      <header className="relative overflow-hidden bg-[#0F172A] text-white shadow-sm">
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]"
-          viewBox="0 0 800 160"
-          preserveAspectRatio="none"
-        >
-          <rect x="24" y="16" width="752" height="128" fill="none" stroke="#10B981" strokeWidth="2" />
-          <line x1="400" y1="16" x2="400" y2="144" stroke="#10B981" strokeWidth="2" />
-          <circle cx="400" cy="80" r="36" fill="none" stroke="#10B981" strokeWidth="2" />
-        </svg>
+    <div className="flex min-h-dvh flex-col bg-[var(--color-paper)]">
+      {/* Filete superior bicolor inspirado na Mikasa V200W */}
+      <div aria-hidden="true" className="grid h-1 w-full grid-cols-2">
+        <div className="bg-[var(--color-accent-blue)]" />
+        <div className="bg-[var(--color-accent-yellow)]" />
+      </div>
 
-        <div className="relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <header className="border-b-2 border-[var(--color-accent-blue)] bg-[var(--color-ink)] text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                Sistema de Peladas
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/"
+                className="font-display text-sm font-extrabold tracking-normal text-[var(--color-accent-yellow)] hover:underline"
+              >
+                Peladas IFES Serra
+              </Link>
               {user?.papel === "ADMIN" ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-400/30">
+                <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--color-accent-yellow)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-ink)]">
                   <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  Organizador
+                  <span>Organizador</span>
                 </span>
               ) : null}
             </div>
-            <h1 className="mt-0.5 truncate font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+            <h1 className="mt-0.5 truncate font-display text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
               {title}
             </h1>
             {subtitle ? (
@@ -126,7 +137,6 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {/* Navegação desktop */}
             <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
               {NAV_ITEMS.map((item) => {
                 const active = item.match(pathname);
@@ -135,9 +145,9 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-emerald-400 ${
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-[6px] px-3.5 text-sm font-semibold transition-colors ${
                       active
-                        ? "bg-emerald-500 text-slate-950 font-semibold shadow-xs"
+                        ? "bg-[var(--color-accent-yellow)] text-[var(--color-ink)]"
                         : "text-slate-200 hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -156,11 +166,11 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
                   setNotifOpen(true);
                 }}
                 aria-label={`Notificações${naoLidas > 0 ? ` (${naoLidas} não lidas)` : ""}`}
-                className="relative inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-emerald-400"
+                className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-white/20 bg-white/10 text-white hover:bg-white/20"
               >
                 <Bell className="h-5 w-5" aria-hidden="true" />
                 {naoLidas > 0 ? (
-                  <span className="font-mono-num absolute right-1.5 top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold text-slate-950">
+                  <span className="font-mono-num absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-[var(--color-accent-yellow)] px-1 text-[11px] font-bold text-[var(--color-ink)]">
                     {naoLidas > 9 ? "9+" : naoLidas}
                   </span>
                 ) : null}
@@ -168,7 +178,7 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
             ) : (
               <Link
                 href="/login"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-white"
+                className="btn-sport btn-mikasa-yellow px-4 text-sm font-bold"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>Entrar</span>
@@ -183,18 +193,28 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
       <main
         id="conteudo-principal"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 focus:outline-none sm:px-6 md:pb-10"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 focus:outline-none sm:px-6 md:pb-10"
       >
         <DbStatusBanner />
         {children}
       </main>
 
-      {/* Barra inferior mobile-first conforme protótipos (alvos >= 48px) */}
+      {/* Rodapé desktop discreto */}
+      <footer className="hidden border-t border-[var(--color-rule)] bg-[var(--color-surface)] py-4 text-xs text-[var(--color-muted)] md:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
+          <span className="font-semibold text-[var(--color-ink)]">
+            Peladas IFES Serra: Liga Comunitária de Vôlei, Society e Basquete
+          </span>
+          <span>Súmula digital, fila FIFO e rateio Pix EMV</span>
+        </div>
+      </footer>
+
+      {/* Navegação inferior mobile-first */}
       <nav
         aria-label="Menu inferior"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[var(--color-rule-2)] bg-[var(--color-surface)] md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+        <ul className="mx-auto grid max-w-md grid-cols-4 divide-x divide-[var(--color-rule)]">
           {NAV_ITEMS.map((item) => {
             const active = item.match(pathname);
             const Icon = item.icon;
@@ -202,14 +222,13 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-emerald-600 ${
-                    active ? "text-emerald-600 font-semibold" : "text-slate-500 hover:text-slate-800"
+                  className={`flex min-h-12 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--color-accent-blue)] text-white"
+                      : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]"
                   }`}
                 >
-                  <Icon
-                    className={`h-5 w-5 ${active ? "text-emerald-600" : "text-slate-400"}`}
-                    aria-hidden="true"
-                  />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               </li>
@@ -221,33 +240,37 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
       <ModalDialog
         open={notifOpen}
         onClose={() => setNotifOpen(false)}
-        title="Notificações"
+        title="Notificações da Liga"
         description="Lembretes de partida, promoções da fila de espera, cobranças Pix e alertas."
       >
         {notificacoes.length === 0 ? (
           <div className="py-8 text-center">
-            <Bell className="mx-auto h-9 w-9 text-slate-300" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-slate-700">Nenhuma notificação por enquanto.</p>
-            <p className="mt-1 text-xs text-slate-500">
+            <Bell className="mx-auto h-9 w-9 text-[var(--color-muted)]" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold text-[var(--color-ink)]">
+              Nenhuma notificação pendente.
+            </p>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">
               Você será avisado sobre vagas da fila, rateios Pix e lembretes de 24h.
             </p>
           </div>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] rounded-[6px]">
             {notificacoes.map((notif) => (
               <li
                 key={notif.id}
-                className={`rounded-xl border p-3.5 transition ${
+                className={`p-3.5 ${
                   notif.lida
-                    ? "border-slate-200 bg-slate-50/70"
-                    : "border-emerald-200 bg-emerald-50/50"
+                    ? "bg-[var(--color-surface)]"
+                    : "border-l-4 border-l-[var(--color-accent-blue)] bg-[var(--color-accent-blue-tint)]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-slate-900">{notif.titulo}</p>
-                    <p className="text-xs leading-relaxed text-slate-600">{notif.mensagem}</p>
-                    <p className="font-mono-num text-[11px] text-slate-400">
+                    <p className="text-sm font-semibold text-[var(--color-ink)]">{notif.titulo}</p>
+                    <p className="text-xs leading-relaxed text-[var(--color-ink-2)]">
+                      {notif.mensagem}
+                    </p>
+                    <p className="font-mono-num text-[11px] text-[var(--color-muted)]">
                       {new Date(notif.dataEnvio).toLocaleString("pt-BR")}
                     </p>
                   </div>
@@ -255,10 +278,10 @@ export function AppShell({ title, subtitle, headerAction, children }: AppShellPr
                     <button
                       type="button"
                       onClick={() => void marcarComoLida(notif.id)}
-                      className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
+                      className="btn-sport btn-mikasa-outline min-h-9 px-2.5 text-xs"
                     >
                       <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      Lida
+                      <span>Lida</span>
                     </button>
                   ) : null}
                 </div>

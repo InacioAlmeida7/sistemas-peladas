@@ -47,22 +47,22 @@ export function ModalDialog({
           onClose();
         }
       }}
-      className={`m-auto w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl focus:outline-none`}
+      className={`m-auto w-[calc(100%-1.5rem)] ${maxWidthClass} rounded-[6px] border border-[var(--color-rule)] border-t-4 border-t-[var(--color-accent-blue)] bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-xl focus:outline-none`}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[var(--color-rule)] bg-[var(--color-paper-2)] px-5 py-3.5">
         <div>
-          <h2 id={titleId} className="font-display text-lg font-bold text-slate-900">
+          <h2 id={titleId} className="font-display text-xl font-bold text-[var(--color-ink)]">
             {title}
           </h2>
           {description ? (
-            <p className="mt-1 text-sm text-slate-600">{description}</p>
+            <p className="mt-0.5 text-sm text-[var(--color-muted)]">{description}</p>
           ) : null}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Fechar janela"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-600"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] border border-[var(--color-rule)] bg-white text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
