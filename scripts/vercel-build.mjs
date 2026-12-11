@@ -13,12 +13,18 @@ async function main() {
     });
 
     try {
-      const qtdEsportes = await prisma.esporte.count();
-      if (qtdEsportes === 0) {
-        console.log("[vercel-build] Banco vazio detectado. Executando seed inicial...");
+      const [qtdEsportes, qtdAvaliacoes] = await Promise.all([
+        prisma.esporte.count(),
+        prisma.avaliacao.count(),
+      ]);
+
+      if (qtdEsportes === 0 || qtdAvaliacoes === 0) {
+        console.log("[vercel-build] Populando ou enriquecendo dados iniciais via seed...");
         execSync("npx tsx prisma/seed.ts", { stdio: "inherit" });
       } else {
-        console.log(`[vercel-build] Seed ignorado (${qtdEsportes} esporte(s) já cadastrado(s)).`);
+        console.log(
+          `[vercel-build] Seed ignorado (${qtdEsportes} esportes e ${qtdAvaliacoes} avaliações presentes).`,
+        );
       }
     } finally {
       await prisma.$disconnect();
