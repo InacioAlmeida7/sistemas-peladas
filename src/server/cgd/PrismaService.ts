@@ -26,18 +26,29 @@ export class PrismaService {
     return PrismaService.instanciaUnica;
   }
 
+  private getRuntimeDatabaseUrl(): string | undefined {
+    const candidates = [
+      process.env.DATABASE_URL_POOLED,
+      process.env.DATABASE_URL,
+      process.env.POSTGRES_URL,
+    ];
+    return candidates.find((url) => Boolean(url && url.trim().length > 0));
+  }
+
   isConfigured(): boolean {
-    return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
+    return Boolean(this.getRuntimeDatabaseUrl());
   }
 
   get client(): PrismaClient {
-    if (!this.isConfigured()) {
+    const dbUrl = this.getRuntimeDatabaseUrl();
+    if (!dbUrl) {
       throw new DatabaseUnconfiguredError();
     }
 
     if (!this.prismaClient) {
       if (!globalForPrisma.__prismaClient) {
         globalForPrisma.__prismaClient = new PrismaClient({
+          datasources: { db: { url: dbUrl } },
           log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
         });
       }
